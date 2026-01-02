@@ -1,0 +1,3250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墨韵设计 AI - 书法设计工具</title>
+    
+    <!-- React and ReactDOM - 先加载 React，添加错误处理和备用 CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js" 
+        onerror="console.error('React CDN 加载失败'); this.onerror=null; this.src='https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js';"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+        onerror="console.error('ReactDOM CDN 加载失败'); this.onerror=null; this.src='https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js';"></script>
+    
+    <!-- Babel Standalone - 用于转换 JSX，添加错误处理和备用 CDN -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"
+        onerror="console.error('Babel CDN 加载失败'); this.onerror=null; this.src='https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js';"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"
+        onerror="console.error('Tailwind CDN 加载失败');"></script>
+    
+    <!-- Lucide Icons - 添加错误处理 -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"
+        onerror="console.warn('Lucide Icons CDN 加载失败，将使用备用图标');"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+        
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            line-height: 2.25rem;
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 25%, #3b82f6 50%, #06b6d4 75%, #ec4899 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 4s linear infinite;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 2rem;
+        }
+        
+        h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.75rem;
+        }
+
+        /* 增强渐变背景动画 */
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 0%;
+            }
+            25% {
+                background-position: 100% 0%;
+            }
+            50% {
+                background-position: 100% 100%;
+            }
+            75% {
+                background-position: 0% 100%;
+            }
+            100% {
+                background-position: 0% 0%;
+            }
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, 
+                #fef3f4, #fdf4ff, #f0f9ff, #fef7ed,
+                #fce7f3, #e0f2fe, #fef3f4, #f0f9ff);
+            background-size: 600% 600%;
+            animation: gradientShift 20s ease infinite;
+            position: relative;
+        }
+
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: gradientShift 25s ease infinite;
+            pointer-events: none;
+        }
+
+        /* 增强渐变按钮 */
+        .gradient-button {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 25%, #fae8ff 50%, #fce7f3 75%, #fee2e2 100%);
+            background-size: 200% 200%;
+            border: 2px solid transparent;
+            box-shadow: 0 4px 15px rgba(147, 197, 253, 0.3),
+                        0 1px 3px rgba(147, 197, 253, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            animation: gradientShift 6s ease infinite;
+        }
+
+        .gradient-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 30%, 
+                rgba(255, 255, 255, 0.5) 50%, 
+                transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        .gradient-button:hover {
+            background: linear-gradient(135deg, #7dd3fc 0%, #60a5fa 25%, #c084fc 50%, #f472b6 75%, #fb7185 100%);
+            box-shadow: 0 8px 25px rgba(147, 197, 253, 0.4),
+                        0 4px 10px rgba(236, 72, 153, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transform: translateY(-3px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .gradient-button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* 增强渐变卡片 */
+        .gradient-card {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95) 0%, 
+                rgba(240, 249, 255, 0.95) 20%,
+                rgba(254, 243, 244, 0.95) 40%,
+                rgba(253, 244, 255, 0.95) 60%,
+                rgba(240, 249, 255, 0.95) 80%,
+                rgba(255, 255, 255, 0.95) 100%);
+            background-size: 200% 200%;
+            border: 2px solid transparent;
+            border-image: linear-gradient(135deg, 
+                rgba(191, 219, 254, 0.5), 
+                rgba(249, 168, 212, 0.5), 
+                rgba(196, 181, 253, 0.5),
+                rgba(191, 219, 254, 0.5)) 1;
+            box-shadow: 0 8px 32px rgba(147, 197, 253, 0.15),
+                        0 4px 16px rgba(236, 72, 153, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: gradientShift 8s ease infinite;
+        }
+
+        .gradient-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .gradient-card:hover::before {
+            opacity: 1;
+            animation: shimmer 2s infinite;
+        }
+
+        .gradient-card:hover {
+            box-shadow: 0 16px 48px rgba(147, 197, 253, 0.25),
+                        0 8px 24px rgba(236, 72, 153, 0.2),
+                        inset 0 2px 0 rgba(255, 255, 255, 1);
+            transform: translateY(-8px) scale(1.01);
+            border-image: linear-gradient(135deg, 
+                rgba(96, 165, 250, 0.8), 
+                rgba(244, 114, 182, 0.8), 
+                rgba(167, 139, 250, 0.8),
+                rgba(96, 165, 250, 0.8)) 1;
+        }
+
+        /* 增强渐变边框 */
+        .gradient-border {
+            border: 3px solid transparent;
+            background-image: 
+                linear-gradient(white, white), 
+                linear-gradient(135deg, 
+                    #bfdbfe 0%, 
+                    #fecaca 20%, 
+                    #ddd6fe 40%,
+                    #a5f3fc 60%,
+                    #fecaca 80%,
+                    #bfdbfe 100%);
+            background-size: 100% 100%, 200% 200%;
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            animation: gradientShift 5s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 40%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 60%);
+            animation: shimmer 4s infinite;
+        }
+
+        .gradient-border:hover {
+            background-image: 
+                linear-gradient(white, white), 
+                linear-gradient(135deg, 
+                    #60a5fa 0%, 
+                    #fb7185 20%, 
+                    #a78bfa 40%,
+                    #22d3ee 60%,
+                    #fb7185 80%,
+                    #60a5fa 100%);
+        }
+
+        /* 加载动画增强 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* 增强渐变文本 */
+        .gradient-text {
+            background: linear-gradient(135deg, 
+                #ec4899 0%, 
+                #8b5cf6 20%, 
+                #3b82f6 40%, 
+                #06b6d4 60%,
+                #8b5cf6 80%,
+                #ec4899 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 5s linear infinite;
+            font-weight: 600;
+        }
+
+        /* 增强渐变图标容器 */
+        .gradient-icon-bg {
+            background: linear-gradient(135deg, 
+                #dbeafe 0%, 
+                #e0f2fe 20%,
+                #fae8ff 40%, 
+                #fce7f3 60%,
+                #e0f2fe 80%,
+                #dbeafe 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(147, 197, 253, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .gradient-icon-bg::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gradient-icon-bg:hover {
+            background: linear-gradient(135deg, 
+                #93c5fd 0%, 
+                #60a5fa 20%,
+                #c084fc 40%, 
+                #f472b6 60%,
+                #60a5fa 80%,
+                #93c5fd 100%);
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 25px rgba(147, 197, 253, 0.5),
+                        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .gradient-icon-bg:hover::before {
+            opacity: 1;
+            animation: shimmer 2s infinite;
+        }
+
+        /* 增强上传区域渐变 */
+        .upload-area {
+            background: linear-gradient(135deg, 
+                #f0f9ff 0%, 
+                #fef3f4 25%,
+                #fdf4ff 50%,
+                #fef3f4 75%,
+                #f0f9ff 100%);
+            background-size: 200% 200%;
+            border: 3px dashed #bfdbfe;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: gradientShift 8s ease infinite;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.5) 50%, 
+                transparent 100%);
+            transition: left 0.5s ease;
+        }
+
+        .upload-area:hover {
+            background: linear-gradient(135deg, 
+                #e0f2fe 0%, 
+                #fce7f3 25%,
+                #f3e8ff 50%,
+                #fce7f3 75%,
+                #e0f2fe 100%);
+            border-color: #93c5fd;
+            box-shadow: 0 8px 32px rgba(147, 197, 253, 0.2),
+                        inset 0 2px 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area.drag-active {
+            background: linear-gradient(135deg, 
+                #7dd3fc 0%, 
+                #f9a8d4 25%,
+                #c4b5fd 50%,
+                #f9a8d4 75%,
+                #7dd3fc 100%);
+            border-color: #60a5fa;
+            border-style: solid;
+            box-shadow: 0 12px 48px rgba(96, 165, 250, 0.4),
+                        inset 0 4px 12px rgba(255, 255, 255, 0.6);
+            transform: scale(1.02);
+        }
+
+        /* 增强步骤指示器渐变 */
+        .step-active {
+            background: linear-gradient(135deg, 
+                #ffffff 0%, 
+                #e0f2fe 50%,
+                #fce7f3 100%);
+            background-size: 200% 200%;
+            border: 3px solid transparent;
+            border-image: linear-gradient(135deg, 
+                #60a5fa, 
+                #a78bfa,
+                #f472b6,
+                #60a5fa) 1;
+            box-shadow: 0 4px 15px rgba(96, 165, 250, 0.4),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            animation: gradientShift 4s ease infinite, pulse 2s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-active::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, 
+                transparent 0deg, 
+                rgba(255, 255, 255, 0.4) 60deg, 
+                transparent 120deg);
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .step-completed {
+            background: linear-gradient(135deg, 
+                #93c5fd 0%, 
+                #c4b5fd 25%, 
+                #f9a8d4 50%,
+                #c4b5fd 75%,
+                #93c5fd 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 5s ease infinite;
+            box-shadow: 0 4px 20px rgba(147, 197, 253, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-completed::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 增强进度线渐变 */
+        .step-line-completed {
+            background: linear-gradient(90deg, 
+                #93c5fd 0%, 
+                #c084fc 25%, 
+                #f472b6 50%,
+                #c084fc 75%,
+                #93c5fd 100%);
+            background-size: 200% 100%;
+            animation: gradientFlow 3s linear infinite;
+            box-shadow: 0 2px 8px rgba(147, 197, 253, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-line-completed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.8) 50%, 
+                transparent 100%);
+            animation: slideRight 2s ease infinite;
+        }
+
+        @keyframes slideRight {
+            to {
+                left: 200%;
+            }
+        }
+
+        /* 图片覆盖层渐变 */
+        .image-overlay {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                rgba(59, 130, 246, 0.1) 0%, 
+                rgba(139, 92, 246, 0.1) 50%, 
+                rgba(236, 72, 153, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .image-overlay:hover::after {
+            opacity: 1;
+        }
+
+        /* 标签渐变效果 */
+        .gradient-tag {
+            background: linear-gradient(135deg, 
+                #dbeafe 0%, 
+                #fae8ff 50%, 
+                #fce7f3 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+            box-shadow: 0 2px 8px rgba(147, 197, 253, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .gradient-tag:hover {
+            background: linear-gradient(135deg, 
+                #60a5fa 0%, 
+                #a78bfa 50%, 
+                #f472b6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(147, 197, 253, 0.4);
+            color: white !important;
+        }
+
+        /* 头部渐变效果 */
+        .header-gradient {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95) 0%, 
+                rgba(240, 249, 255, 0.95) 50%, 
+                rgba(254, 243, 244, 0.95) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 4px 24px rgba(147, 197, 253, 0.15),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* 彩色粒子背景 */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+            50% {
+                transform: translateY(-10px) translateX(-10px);
+            }
+            75% {
+                transform: translateY(-30px) translateX(5px);
+            }
+        }
+
+        .floating-gradient {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            animation: float 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .floating-gradient-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #60a5fa 0%, transparent 70%);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-gradient-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #ec4899 0%, transparent 70%);
+            top: 40%;
+            right: 10%;
+            animation-delay: 5s;
+        }
+
+        .floating-gradient-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #a78bfa 0%, transparent 70%);
+            bottom: 10%;
+            left: 40%;
+            animation-delay: 10s;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        // 备用图标（SVG）- 在 Lucide 加载失败时使用
+        function getFallbackIcon(name) {
+            const icons = {
+                'Image': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+                'Upload': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+                'Sparkles': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>',
+                'Wind': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>',
+                'TrendingUp': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+                'Palette': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+                'Package': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+                'CheckCircle2': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+                'Lightbulb': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21h6M12 3a6 6 0 0 0 0 12c1.657 0 3-1.343 3-3V9a3 3 0 0 0-3-3"/></svg>',
+                'Star': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+                'Download': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+                'Share2': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+                'RefreshCw': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+                'ArrowRight': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+                'ArrowLeft': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+                'AlertCircle': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+                'Brush': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.06 2.94A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.5M21 15v3a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-3M3 10h18M7 10V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>',
+                'Info': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+            };
+            
+            return icons[name] || '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
+        }
+        
+        // Icon Components - 改进的图标组件，支持 Lucide 和备用方案
+        const Icon = ({ name, className = "w-6 h-6", ...props }) => {
+            const iconRef = useRef(null);
+            
+            React.useEffect(() => {
+                if (iconRef.current) {
+                    // 等待 Lucide 加载完成
+                    const initIcon = () => {
+                        if (!window.lucide) {
+                            // 如果 Lucide 未加载，使用备用方案
+                            iconRef.current.innerHTML = getFallbackIcon(name);
+                            return;
+                        }
+                        
+                        try {
+                            // 清空现有内容
+                            iconRef.current.innerHTML = '';
+                            // 设置 data-lucide 属性
+                            iconRef.current.setAttribute('data-lucide', name);
+                            
+                            // 延迟初始化，确保 DOM 已更新
+                            setTimeout(() => {
+                                if (window.lucide && window.lucide.createIcons) {
+                                    try {
+                                        // 尝试初始化单个图标
+                                        window.lucide.createIcons({
+                                            selector: `[data-lucide="${name}"]`,
+                                            attrs: {
+                                                class: className
+                                            }
+                                        });
+                                    } catch (e) {
+                                        // 如果失败，尝试全局初始化
+                                        try {
+                                            window.lucide.createIcons();
+                                        } catch (e2) {
+                                            // 如果还是失败，使用备用图标
+                                            iconRef.current.innerHTML = getFallbackIcon(name);
+                                        }
+                                    }
+                                } else {
+                                    // Lucide 未加载，使用备用图标
+                                    iconRef.current.innerHTML = getFallbackIcon(name);
+                                }
+                            }, 10);
+                        } catch (e) {
+                            console.warn(`图标 ${name} 初始化失败，使用备用方案:`, e);
+                            iconRef.current.innerHTML = getFallbackIcon(name);
+                        }
+                    };
+                    
+                    // 如果 Lucide 已加载，直接初始化
+                    if (window.lucide) {
+                        initIcon();
+                    } else {
+                        // 等待 Lucide 加载
+                        const checkLucide = setInterval(() => {
+                            if (window.lucide) {
+                                clearInterval(checkLucide);
+                                initIcon();
+                            }
+                        }, 100);
+                        
+                        // 10秒后停止检查，使用备用方案
+                        setTimeout(() => {
+                            clearInterval(checkLucide);
+                            if (!window.lucide) {
+                                iconRef.current.innerHTML = getFallbackIcon(name);
+                            }
+                        }, 10000);
+                    }
+                }
+            }, [name, className]);
+            
+            // 使用 data-lucide 属性
+            return <i ref={iconRef} data-lucide={name} className={className} {...props}></i>;
+        };
+
+        // CalligraphyUpload Component
+        function CalligraphyUpload({ onUpload }) {
+            const fileInputRef = useRef(null);
+            const [dragActive, setDragActive] = useState(false);
+
+            const handleDrag = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.type === "dragenter" || e.type === "dragover") {
+                    setDragActive(true);
+                } else if (e.type === "dragleave") {
+                    setDragActive(false);
+                }
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragActive(false);
+                
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            };
+
+            const handleChange = (e) => {
+                e.preventDefault();
+                if (e.target.files && e.target.files[0]) {
+                    handleFile(e.target.files[0]);
+                }
+            };
+
+            const handleFile = (file) => {
+                // 验证文件类型
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('❌ 不支持的图片格式！\n\n请上传 JPG、PNG、WEBP 或 GIF 格式的图片。');
+                    return;
+                }
+
+                // 验证文件大小（最大 10MB）
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                if (file.size > maxSize) {
+                    alert(`❌ 图片文件过大！\n\n文件大小: ${(file.size / 1024 / 1024).toFixed(2)} MB\n最大支持: 10 MB\n\n请压缩图片后重试。`);
+                    return;
+                }
+
+                // 显示加载提示
+                const loadingMessage = document.createElement('div');
+                loadingMessage.className = 'fixed top-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                loadingMessage.textContent = '📤 正在上传图片...';
+                document.body.appendChild(loadingMessage);
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (e.target?.result) {
+                        // 移除加载提示
+                        if (document.body.contains(loadingMessage)) {
+                            document.body.removeChild(loadingMessage);
+                        }
+                        // 上传图片
+                        onUpload(e.target.result);
+                    }
+                };
+                reader.onerror = () => {
+                    if (document.body.contains(loadingMessage)) {
+                        document.body.removeChild(loadingMessage);
+                    }
+                    alert('❌ 图片读取失败，请重试。');
+                };
+                reader.readAsDataURL(file);
+            };
+
+            return (
+                <div className="gradient-card rounded-xl p-8 fade-in-up">
+                    <div className="max-w-3xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h2 className="gradient-text mb-2">上传书法作品</h2>
+                            <p className="text-gray-600">
+                                上传您的书法作品图片，AI将分析其艺术特征并转化为现代设计语言
+                            </p>
+                        </div>
+
+                        <div
+                            className={`upload-area rounded-xl p-12 ${dragActive ? 'drag-active' : ''}`}
+                            onDragEnter={handleDrag}
+                            onDragLeave={handleDrag}
+                            onDragOver={handleDrag}
+                            onDrop={handleDrop}
+                        >
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleChange}
+                                className="hidden"
+                            />
+
+                            <div className="flex flex-col items-center gap-4">
+                                <div className="p-4 bg-white rounded-full shadow-md gradient-icon-bg">
+                                    <Icon name="Image" className="w-12 h-12 text-blue-500" />
+                                </div>
+
+                                <div className="text-center">
+                                    <p className="text-gray-700 mb-2">
+                                        拖拽图片到此处或
+                                        <button
+                                            onClick={() => fileInputRef.current?.click()}
+                                            className="gradient-text underline ml-1 cursor-pointer"
+                                        >
+                                            点击上传
+                                        </button>
+                                    </p>
+                                    <p className="text-sm text-gray-500">
+                                        支持 JPG、PNG、WEBP 格式，最大 10MB
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="gradient-button flex items-center gap-2 px-6 py-3 rounded-lg"
+                                >
+                                    <Icon name="Upload" className="w-5 h-5 text-blue-600" />
+                                    <span className="text-blue-700">选择文件</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // FeatureItem Component
+        function FeatureItem({ icon, label, value, color }) {
+            return (
+                <div className="flex gap-4">
+                    <div className={`p-3 bg-gradient-to-br ${color} rounded-xl text-white shrink-0 shadow-lg`}>
+                        {icon}
+                    </div>
+                    <div>
+                        <div className="text-sm text-gray-600 mb-1">{label}</div>
+                        <div className="text-gray-900">{value}</div>
+                    </div>
+                </div>
+            );
+        }
+
+        // CalligraphyAnalysis Component
+        function CalligraphyAnalysis({ image, features, onContinue, compact = false }) {
+            if (compact) {
+                return (
+                    <div className="gradient-card rounded-xl shadow-sm p-6">
+                        <h3 className="gradient-text mb-4">书法特征</h3>
+                        <div className="flex gap-4">
+                            <div className="image-overlay">
+                                <img 
+                                    src={image} 
+                                    alt="Calligraphy" 
+                                    className="w-32 h-32 object-cover rounded-lg shadow-lg"
+                                />
+                            </div>
+                            <div className="flex-1 space-y-2">
+                                <div className="flex flex-wrap gap-2">
+                                    {features.modernKeywords.map((keyword, index) => (
+                                        <span 
+                                            key={index}
+                                            className="gradient-tag px-3 py-1 text-blue-700 rounded-full text-sm"
+                                        >
+                                            {keyword}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="gradient-card rounded-xl shadow-lg overflow-hidden fade-in-up">
+                    <div className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 p-6" style={{
+                        backgroundSize: '200% 200%',
+                        animation: 'gradientShift 6s ease infinite'
+                    }}>
+                        <div className="flex items-center gap-3 text-white">
+                            <Icon name="Sparkles" className="w-6 h-6" />
+                            <div>
+                                <h2 className="text-white">AI 特征分析完成</h2>
+                                <p className="text-blue-50 text-sm mt-1">已提取书法作品的核心艺术特征</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div>
+                                <div className="gradient-border rounded-xl overflow-hidden shadow-xl image-overlay">
+                                    <img 
+                                        src={image} 
+                                        alt="Calligraphy artwork" 
+                                        className="w-full h-96 object-cover"
+                                    />
+                                    <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full text-sm text-gray-700 shadow-lg">
+                                        原作品
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-6">
+                                <FeatureItem
+                                    icon={<Icon name="Wind" className="w-5 h-5" />}
+                                    label="笔触风格"
+                                    value={features.strokeStyle}
+                                    color="from-blue-400 via-blue-500 to-cyan-500"
+                                />
+
+                                <FeatureItem
+                                    icon={<Icon name="TrendingUp" className="w-5 h-5" />}
+                                    label="节奏韵律"
+                                    value={features.rhythm}
+                                    color="from-purple-400 via-purple-500 to-pink-500"
+                                />
+
+                                <FeatureItem
+                                    icon={<Icon name="Sparkles" className="w-5 h-5" />}
+                                    label="章法布局"
+                                    value={features.composition}
+                                    color="from-pink-400 via-rose-500 to-red-500"
+                                />
+
+                                {features.energyLevel && (
+                                    <FeatureItem
+                                        icon={<Icon name="TrendingUp" className="w-5 h-5" />}
+                                        label="能量水平"
+                                        value={features.energyLevel}
+                                        color="from-orange-400 via-orange-500 to-red-500"
+                                    />
+                                )}
+
+                                {features.styleCharacteristics && (
+                                    <FeatureItem
+                                        icon={<Icon name="Lightbulb" className="w-5 h-5" />}
+                                        label="整体风格特征"
+                                        value={features.styleCharacteristics}
+                                        color="from-indigo-400 via-indigo-500 to-purple-500"
+                                    />
+                                )}
+
+                                {features.form && (
+                                    <FeatureItem
+                                        icon={<Icon name="Brush" className="w-5 h-5" />}
+                                        label="形（形态特征）"
+                                        value={features.form}
+                                        color="from-teal-400 via-teal-500 to-cyan-500"
+                                    />
+                                )}
+
+                                {features.momentum && (
+                                    <FeatureItem
+                                        icon={<Icon name="Wind" className="w-5 h-5" />}
+                                        label="势（气势动势）"
+                                        value={features.momentum}
+                                        color="from-amber-400 via-amber-500 to-orange-500"
+                                    />
+                                )}
+
+                                {features.spirit && (
+                                    <FeatureItem
+                                        icon={<Icon name="Star" className="w-5 h-5" />}
+                                        label="意（意境意蕴）"
+                                        value={features.spirit}
+                                        color="from-violet-400 via-violet-500 to-purple-500"
+                                    />
+                                )}
+
+                                <div className="pt-4 border-t-2 border-gradient-to-r from-blue-100 via-purple-100 to-pink-100">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <div className="p-2 gradient-icon-bg rounded-lg">
+                                            <Icon name="Sparkles" className="w-4 h-4 text-purple-600" />
+                                        </div>
+                                        <span className="gradient-text">现代设计关键词</span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {features.modernKeywords.map((keyword, index) => (
+                                            <span 
+                                                key={index}
+                                                className="gradient-tag px-4 py-2 text-blue-700 rounded-full"
+                                            >
+                                                {keyword}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {onContinue && (
+                            <div className="mt-8 flex justify-center">
+                                <button
+                                    onClick={onContinue}
+                                    className="gradient-button flex items-center gap-2 px-8 py-3 rounded-lg"
+                                >
+                                    <span className="text-blue-700">继续下一步</span>
+                                    <Icon name="ArrowRight" className="w-5 h-5 text-blue-600" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ProductUpload Component
+        function ProductUpload({ onUpload }) {
+            const fileInputRef = useRef(null);
+            const [dragActive, setDragActive] = useState(false);
+
+            const handleDrag = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.type === "dragenter" || e.type === "dragover") {
+                    setDragActive(true);
+                } else if (e.type === "dragleave") {
+                    setDragActive(false);
+                }
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragActive(false);
+                
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            };
+
+            const handleChange = (e) => {
+                e.preventDefault();
+                if (e.target.files && e.target.files[0]) {
+                    handleFile(e.target.files[0]);
+                }
+            };
+
+            const handleFile = (file) => {
+                // 验证文件类型
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('❌ 不支持的图片格式！\n\n请上传 JPG、PNG、WEBP 或 GIF 格式的图片。');
+                    return;
+                }
+
+                // 验证文件大小（最大 10MB）
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                if (file.size > maxSize) {
+                    alert(`❌ 图片文件过大！\n\n文件大小: ${(file.size / 1024 / 1024).toFixed(2)} MB\n最大支持: 10 MB\n\n请压缩图片后重试。`);
+                    return;
+                }
+
+                // 显示加载提示
+                const loadingMessage = document.createElement('div');
+                loadingMessage.className = 'fixed top-4 right-4 bg-pink-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                loadingMessage.textContent = '📤 正在上传产品图片...';
+                document.body.appendChild(loadingMessage);
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (e.target?.result) {
+                        // 移除加载提示
+                        if (document.body.contains(loadingMessage)) {
+                            document.body.removeChild(loadingMessage);
+                        }
+                        // 上传图片
+                        onUpload(e.target.result);
+                    }
+                };
+                reader.onerror = () => {
+                    if (document.body.contains(loadingMessage)) {
+                        document.body.removeChild(loadingMessage);
+                    }
+                    alert('❌ 图片读取失败，请重试。');
+                };
+                reader.readAsDataURL(file);
+            };
+
+            return (
+                <div className="gradient-card rounded-xl p-8 fade-in-up">
+                    <div className="max-w-3xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h2 className="gradient-text mb-2">上传产品图片</h2>
+                            <p className="text-gray-600">
+                                上传您需要设计的产品图片，AI将结合书法特征生成专属设计方案
+                            </p>
+                        </div>
+
+                        <div
+                            className={`upload-area rounded-xl p-12 ${dragActive ? 'drag-active' : ''}`}
+                            onDragEnter={handleDrag}
+                            onDragLeave={handleDrag}
+                            onDragOver={handleDrag}
+                            onDrop={handleDrop}
+                        >
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleChange}
+                                className="hidden"
+                            />
+
+                            <div className="flex flex-col items-center gap-4">
+                                <div className="p-4 bg-white rounded-full shadow-md gradient-icon-bg">
+                                    <Icon name="Package" className="w-12 h-12 text-pink-500" />
+                                </div>
+
+                                <div className="text-center">
+                                    <p className="text-gray-700 mb-2">
+                                        拖拽产品图片到此处或
+                                        <button
+                                            onClick={() => fileInputRef.current?.click()}
+                                            className="gradient-text underline ml-1 cursor-pointer"
+                                        >
+                                            点击上传
+                                        </button>
+                                    </p>
+                                    <p className="text-sm text-gray-500">
+                                        支持 JPG、PNG、WEBP 格式，最大 10MB
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="gradient-button flex items-center gap-2 px-6 py-3 rounded-lg"
+                                >
+                                    <Icon name="Upload" className="w-5 h-5 text-pink-600" />
+                                    <span className="text-pink-700">选择文件</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // SuggestionCard Component
+        function SuggestionCard({ suggestion, index }) {
+            const gradients = [
+                'from-blue-400 via-cyan-400 to-teal-400',
+                'from-purple-400 via-pink-400 to-rose-400',
+                'from-pink-400 via-red-400 to-orange-400',
+            ];
+
+            return (
+                <div className="gradient-card rounded-xl p-6 fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                    <div className="flex gap-4">
+                        <div className={`shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br ${gradients[index % 3]} text-white flex items-center justify-center text-xl shadow-lg`} style={{
+                            backgroundSize: '200% 200%',
+                            animation: 'gradientShift 5s ease infinite'
+                        }}>
+                            {index + 1}
+                        </div>
+                        
+                        <div className="flex-1">
+                            <h3 className="text-gray-900 mb-2">{suggestion.title}</h3>
+                            <p className="text-gray-600 mb-4">{suggestion.description}</p>
+                            
+                            <div className="space-y-2">
+                                <p className="text-sm gradient-text">应用方式：</p>
+                                <div className="space-y-1">
+                                    {suggestion.applications.map((app, appIndex) => (
+                                        <div key={appIndex} className="flex items-start gap-2">
+                                            <Icon name="CheckCircle2" className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                                            <span className="text-sm text-gray-600">{app}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // DesignSuggestions Component
+        function DesignSuggestions({ suggestions, onGenerate }) {
+            return (
+                <div className="gradient-card rounded-xl shadow-lg overflow-hidden fade-in-up">
+                    <div className="bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400 p-6" style={{
+                        backgroundSize: '200% 200%',
+                        animation: 'gradientShift 6s ease infinite'
+                    }}>
+                        <div className="flex items-center gap-3 text-white">
+                            <Icon name="Lightbulb" className="w-6 h-6" />
+                            <div>
+                                <h2 className="text-white">AI 设计建议</h2>
+                                <p className="text-purple-50 text-sm mt-1">基于书法特征为您定制的设计方案</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6">
+                        <div className="space-y-4 mb-8">
+                            {suggestions.map((suggestion, index) => (
+                                <SuggestionCard key={suggestion.id} suggestion={suggestion} index={index} />
+                            ))}
+                        </div>
+
+                        <div className="flex justify-center">
+                            <button
+                                onClick={onGenerate}
+                                className="gradient-button flex items-center gap-2 px-8 py-3 rounded-lg"
+                            >
+                                <Icon name="Sparkles" className="w-5 h-5 text-purple-600" />
+                                <span className="text-purple-700">生成设计作品</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // DesignCard Component
+        function DesignCard({ imageUrl, index }) {
+            return (
+                <div className="group gradient-card rounded-xl overflow-hidden fade-in-up" style={{ animationDelay: `${index * 0.15}s` }}>
+                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 image-overlay">
+                        <img 
+                            src={imageUrl} 
+                            alt={`Generated design ${index + 1}`}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        />
+                        
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div className="absolute bottom-0 left-0 right-0 p-4">
+                                <div className="flex gap-2">
+                                    <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 gradient-button rounded-lg text-sm">
+                                        <Icon name="Download" className="w-4 h-4 text-blue-600" />
+                                        <span className="text-blue-700">下载</span>
+                                    </button>
+                                    <button className="flex items-center justify-center gap-2 px-3 py-2 gradient-button rounded-lg">
+                                        <Icon name="Share2" className="w-4 h-4 text-pink-600" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="absolute top-3 left-3 gradient-tag px-3 py-1 rounded-full text-sm shadow-lg">
+                            方案 {index + 1}
+                        </div>
+                    </div>
+
+                    <div className="p-4 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm gradient-text">书法风格设计</span>
+                            <div className="flex gap-1">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <Icon key={star} name="Star" className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // GeneratedDesigns Component
+        function GeneratedDesigns({ designs, onReset, designDescription = null }) {
+            const [showDescription, setShowDescription] = React.useState(false);
+            
+            return (
+                <div className="gradient-card rounded-xl shadow-lg overflow-hidden fade-in-up">
+                    <div className="bg-gradient-to-r from-green-400 via-teal-400 to-cyan-400 p-6" style={{
+                        backgroundSize: '200% 200%',
+                        animation: 'gradientShift 6s ease infinite'
+                    }}>
+                        <div className="flex items-center justify-between text-white">
+                            <div className="flex items-center gap-3">
+                                <Icon name="Star" className="w-6 h-6" />
+                                <div>
+                                    <h2 className="text-white">生成完成</h2>
+                                    <p className="text-green-50 text-sm mt-1">
+                                        {designDescription 
+                                            ? '已为您生成设计方案描述' 
+                                            : `已为您生成 ${designs.length} 个设计方案`}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <button
+                                onClick={onReset}
+                                className="gradient-button flex items-center gap-2 px-4 py-2 rounded-lg"
+                            >
+                                <Icon name="RefreshCw" className="w-4 h-4 text-teal-600" />
+                                <span className="text-teal-700">重新开始</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="p-6">
+                        {/* 如果有设计方案描述，显示提示 */}
+                        {designDescription && (
+                            <div className="mb-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
+                                <div className="flex items-start gap-3">
+                                    <Icon name="Info" className="w-5 h-5 text-blue-600 mt-0.5" />
+                                    <div className="flex-1">
+                                        <h3 className="text-blue-800 font-semibold mb-2">💡 设计方案描述已生成</h3>
+                                        <p className="text-blue-700 text-sm mb-3">
+                                            豆包 API 已为您生成了详细的设计方案描述。这些描述可以用于：
+                                        </p>
+                                        <ul className="text-blue-700 text-sm space-y-1 mb-3 ml-4">
+                                            <li>• 图像生成 AI（如 Stable Diffusion、Midjourney）的提示词</li>
+                                            <li>• 设计师的实现参考</li>
+                                            <li>• 设计方案的详细说明文档</li>
+                                        </ul>
+                                        <button
+                                            onClick={() => setShowDescription(!showDescription)}
+                                            className="text-blue-600 hover:text-blue-800 text-sm font-semibold underline"
+                                        >
+                                            {showDescription ? '隐藏' : '查看'}完整设计方案描述
+                                        </button>
+                                        {showDescription && (
+                                            <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
+                                                <pre className="text-xs text-gray-700 whitespace-pre-wrap overflow-auto max-h-96">
+                                                    {designDescription}
+                                                </pre>
+                                                <button
+                                                    onClick={() => {
+                                                        navigator.clipboard.writeText(designDescription);
+                                                        alert('✅ 设计方案描述已复制到剪贴板！');
+                                                    }}
+                                                    className="mt-2 text-blue-600 hover:text-blue-800 text-sm underline"
+                                                >
+                                                    📋 复制到剪贴板
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {designs.map((design, index) => (
+                                <DesignCard key={index} imageUrl={design} index={index} />
+                            ))}
+                        </div>
+
+                        <div className="mt-8 p-6 gradient-card rounded-xl shadow-md">
+                            <h3 className="gradient-text mb-2">设计说明</h3>
+                            <p className="text-gray-600 text-sm mb-4">
+                                {designDescription 
+                                    ? '这些是参考示例图片。完整的设计方案描述已在上方显示，你可以复制描述用于图像生成 AI 或提供给设计师实现。'
+                                    : '这些设计方案融合了原书法作品的笔触韵律、构图美学和色彩特征，转化为现代产品设计语言。每个方案都强调了流动感、力量感和留白美学，可根据实际需求进一步调整。'}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <span className="gradient-tag px-3 py-1 rounded-full text-sm text-gray-700">
+                                    💫 传统与现代融合
+                                </span>
+                                <span className="gradient-tag px-3 py-1 rounded-full text-sm text-gray-700">
+                                    🎨 色彩协调统一
+                                </span>
+                                <span className="gradient-tag px-3 py-1 rounded-full text-sm text-gray-700">
+                                    ✨ 视觉冲击力强
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // StepIndicator Component
+        function StepIndicator({ step, label, active, completed }) {
+            return (
+                <div className="flex flex-col items-center gap-2">
+                    <div 
+                        className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg ${
+                            completed 
+                                ? 'step-completed text-white' 
+                                : active 
+                                ? 'step-active'
+                                : 'bg-white border-2 border-gray-300 text-gray-400'
+                        }`}
+                    >
+                        {completed ? '' : step}
+                    </div>
+                    <span className={`text-sm transition-colors ${active || completed ? 'gradient-text' : 'text-gray-500'}`}>
+                        {label}
+                    </span>
+                </div>
+            );
+        }
+
+        // StepLine Component
+        function StepLine({ completed }) {
+            return (
+                <div className={`w-16 h-1 rounded-full transition-all duration-300 ${completed ? 'step-line-completed' : 'bg-gray-300'}`} />
+            );
+        }
+
+        // ==================== API 服务模块 ====================
+        // 豆包 API 配置
+        const DOUBAO_API_CONFIG = {
+            baseURL: 'https://ark.cn-beijing.volces.com/api/v3/chat/completions',
+            imageGenerationURL: 'https://ark.cn-beijing.volces.com/api/v3/images/generations', // 图像生成 API
+            apiKey: 'bdaf5c80-9f80-4ae2-a32e-df90f9345965', // 👈 请在这里填入您的 ARK_API_KEY
+            model: 'doubao-seed-1-6-251015', // 对话模型
+            imageModel: 'doubao-seedream-4-5-251128', // 图像生成模型
+            timeout: 60000, // 60秒超时（对话）
+            imageTimeout: 300000, // 300秒（5分钟）超时（图像生成需要更长时间）
+            reasoningEffort: 'medium' // low, medium, high
+        };
+
+        // 通用 API 配置（如果使用自己的后端）
+        const API_CONFIG = {
+            baseURL: 'https://your-api-domain.com/api', // 替换为您的API地址
+            // 或者使用相对路径（如果API在同一域名下）
+            // baseURL: '/api',
+            timeout: 30000, // 30秒超时
+            headers: {
+                'Content-Type': 'application/json',
+                // 如果需要认证，取消下面的注释并添加token
+                // 'Authorization': 'Bearer YOUR_TOKEN_HERE'
+            }
+        };
+
+        // 豆包 API 服务类
+        // API 格式参考: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+        // curl 示例:
+        // curl https://ark.cn-beijing.volces.com/api/v3/chat/completions \
+        //   -H "Content-Type: application/json" \
+        //   -H "Authorization: Bearer $ARK_API_KEY" \
+        //   -d '{"model": "doubao-seed-1-6-251015", "messages": [...]}'
+        const DoubaoApiService = {
+            // 调用豆包 API
+            // messages 格式: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: '...' } }, { type: 'text', text: '...' }] }]
+            async chatCompletions(messages, options = {}) {
+                if (!DOUBAO_API_CONFIG.apiKey) {
+                    return { 
+                        success: false, 
+                        error: '请先配置 ARK_API_KEY，在 DOUBAO_API_CONFIG 中设置 apiKey' 
+                    };
+                }
+
+                // 构建请求体，完全符合豆包 API 规范
+                const requestBody = {
+                    model: options.model || DOUBAO_API_CONFIG.model,
+                    max_completion_tokens: options.maxCompletionTokens || 65535,
+                    messages: messages, // 消息数组，格式: [{ role: 'user', content: [...] }]
+                    reasoning_effort: options.reasoningEffort || DOUBAO_API_CONFIG.reasoningEffort
+                };
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), DOUBAO_API_CONFIG.timeout);
+
+                    const response = await fetch(DOUBAO_API_CONFIG.baseURL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${DOUBAO_API_CONFIG.apiKey}`
+                        },
+                        body: JSON.stringify(requestBody),
+                        signal: controller.signal
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                        throw new Error(errorData.error?.message || errorData.message || `HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return { success: true, data };
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return { success: false, error: '请求超时，请稍后重试' };
+                    }
+                    return { success: false, error: error.message || '网络请求失败' };
+                }
+            },
+
+            // 分析书法图片（使用豆包 API）
+            // 支持 base64 格式（data:image/jpeg;base64,...）或图片 URL
+            async analyzeCalligraphy(imageBase64) {
+                // 构建消息，格式完全符合豆包 API 规范
+                // content 是数组，包含 image_url 和 text 两个对象
+                const messages = [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'image_url',
+                                image_url: {
+                                    // 支持 base64 格式（本地图片）或 URL（在线图片）
+                                    // base64 格式：data:image/jpeg;base64,/9j/4AAQSkZJRg...
+                                    // URL 格式：https://example.com/image.jpg
+                                    url: imageBase64
+                                }
+                            },
+                            {
+                                type: 'text',
+                                text: `请深入分析这张书法作品的艺术特征，特别关注"形、势、意"三个层面的特点：
+
+**一、形（形态特征）：**
+- 分析书法的形态特征、视觉形式、结构特点
+- 包括：书体类型、笔法特点、线条形态、结构布局、视觉形式等
+
+**二、势（气势动势）：**
+- 分析书法的气势、动势、力量感、节奏感
+- 包括：笔画的动感、整体的气势、力量的流动、节奏的变化等
+
+**三、意（意境意蕴）：**
+- 分析书法的意境、意蕴、精神内涵、情感表达
+- 包括：整体的意境氛围、情感表达、精神气质、文化内涵等
+
+同时分析以下技术特征：
+1. 笔触风格（如：行草、楷书、隶书等，以及具体的风格特点）
+2. 节奏韵律（描述笔画的动感和节奏，以及整体的韵律感）
+3. 章法布局（描述整体构图和留白，以及空间感）
+4. 能量水平（描述作品的整体气势和情感表达）
+5. 整体风格特征（综合描述：这是最重要的部分，需要深入分析书法的整体风格特征，包括风格类型、美学特点、视觉特征、情感表达等，为后续融入产品设计提供基础）
+6. 提取3-5个现代设计关键词
+
+**重要：请重点关注"形、势、意"三个层面的分析，这是将书法特征深度融入产品设计的关键基础。**
+
+重要：请只返回JSON格式，不要包含任何其他文字说明。JSON格式如下：
+{
+    "form": "形（形态特征）描述：书法的形态特征、视觉形式、结构特点等",
+    "momentum": "势（气势动势）描述：书法的气势、动势、力量感、节奏感等",
+    "spirit": "意（意境意蕴）描述：书法的意境、意蕴、精神内涵、情感表达等",
+    "strokeStyle": "笔触风格描述",
+    "rhythm": "节奏韵律描述",
+    "composition": "章法布局描述",
+    "energyLevel": "能量水平描述",
+    "styleCharacteristics": "整体风格特征描述（这是最重要的，需要详细描述书法的整体风格、美学特点、视觉特征等）",
+    "modernKeywords": ["关键词1", "关键词2", "关键词3"]
+}
+
+请确保返回的是有效的JSON格式，可以直接被JSON.parse()解析。`
+                            }
+                        ]
+                    }
+                ];
+
+                const result = await this.chatCompletions(messages);
+                
+                if (result.success) {
+                    try {
+                        // 解析返回的文本内容
+                        const content = result.data.choices[0]?.message?.content || '';
+                        
+                        // 在控制台输出原始内容（用于调试）
+                        console.log('📥 API 原始返回内容:', content);
+                        
+                        // 方法1: 尝试直接解析整个内容
+                        let features = null;
+                        try {
+                            features = JSON.parse(content.trim());
+                            if (features && typeof features === 'object') {
+                                // 移除colorPalette字段（如果存在）
+                                if (features.colorPalette) {
+                                    delete features.colorPalette;
+                                }
+                                console.log('✅ 方法1成功: 直接解析');
+                                return { success: true, data: { features } };
+                            }
+                        } catch (e) {
+                            console.log('⚠️ 方法1失败，尝试方法2...');
+                        }
+                        
+                        // 方法2: 提取 JSON 对象（使用更精确的正则）
+                        const jsonMatch = content.match(/\{[\s\S]*\}/);
+                        if (jsonMatch) {
+                            try {
+                                features = JSON.parse(jsonMatch[0]);
+                                if (features && typeof features === 'object') {
+                                    // 移除colorPalette字段（如果存在）
+                                    if (features.colorPalette) {
+                                        delete features.colorPalette;
+                                    }
+                                    console.log('✅ 方法2成功: 正则提取');
+                                    return { success: true, data: { features } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法2失败，尝试方法3...');
+                            }
+                        }
+                        
+                        // 方法3: 查找代码块中的 JSON
+                        const codeBlockMatch = content.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/);
+                        if (codeBlockMatch) {
+                            try {
+                                features = JSON.parse(codeBlockMatch[1]);
+                                if (features && typeof features === 'object') {
+                                    // 移除colorPalette字段（如果存在）
+                                    if (features.colorPalette) {
+                                        delete features.colorPalette;
+                                    }
+                                    console.log('✅ 方法3成功: 代码块提取');
+                                    return { success: true, data: { features } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法3失败，尝试方法4...');
+                            }
+                        }
+                        
+                        // 方法4: 尝试修复常见的 JSON 格式问题
+                        let cleanedContent = content.trim();
+                        // 移除可能的 markdown 代码块标记
+                        cleanedContent = cleanedContent.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+                        // 移除前后的非 JSON 文本
+                        const firstBrace = cleanedContent.indexOf('{');
+                        const lastBrace = cleanedContent.lastIndexOf('}');
+                        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+                            cleanedContent = cleanedContent.substring(firstBrace, lastBrace + 1);
+                            try {
+                                features = JSON.parse(cleanedContent);
+                                if (features && typeof features === 'object') {
+                                    // 移除colorPalette字段（如果存在）
+                                    if (features.colorPalette) {
+                                        delete features.colorPalette;
+                                    }
+                                    console.log('✅ 方法4成功: 清理后解析');
+                                    return { success: true, data: { features } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法4失败');
+                            }
+                        }
+                        
+                        // 所有方法都失败，返回错误和原始内容
+                        console.error('❌ 所有解析方法都失败');
+                        console.error('原始内容:', content);
+                        return { 
+                            success: false, 
+                            error: 'API返回格式不正确，无法解析特征数据。请查看控制台获取详细信息。',
+                            rawContent: content,
+                            suggestion: 'API返回的内容可能包含非JSON文本，请检查提示词或联系技术支持。'
+                        };
+                    } catch (parseError) {
+                        console.error('❌ 解析过程出错:', parseError);
+                        return { 
+                            success: false, 
+                            error: `解析错误: ${parseError.message}`,
+                            rawContent: result.data.choices[0]?.message?.content 
+                        };
+                    }
+                }
+                
+                return result;
+            },
+
+            // 获取设计建议（使用豆包 API）
+            async getDesignSuggestions(calligraphyFeatures, productImageBase64) {
+                const featuresText = JSON.stringify(calligraphyFeatures, null, 2);
+                
+                const messages = [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'image_url',
+                                image_url: {
+                                    url: productImageBase64
+                                }
+                            },
+                            {
+                                type: 'text',
+                                text: `基于以下书法特征分析（特别是"形、势、意"三个层面的特征）：
+${featuresText}
+
+以及这张产品图片，请生成3个设计建议方案。
+
+**核心设计理念：深度融合，避免表面装饰**
+- **必须从"形、势、意"三个层面深度思考**，将书法的本质特征转化为产品的设计语言
+- **绝对禁止简单的表面装饰**：不能是贴图、纹理、印花、印刷、喷涂等表面处理方式
+- **必须深度融合**：将书法的"形、势、意"转化为产品的材质、结构、形态、氛围等本质设计元素
+
+**重要：只生成图片中实际物体的设计方案**
+- **必须首先识别图片中的物体/产品**，然后针对这些实际存在的物体生成设计方案
+- **设计方案必须直接应用到图片中的物体上**，不能是抽象的环境设计、空间设计等
+- **如果图片中没有建筑、空间等元素，就不要生成建筑、空间相关的设计方案**
+- **只针对图片中实际存在的物体/产品进行设计**
+
+**工作流程（必须严格遵循）：**
+1. **首先识别图片中的物体/产品**（如：产品、包装、建筑、家具等实际存在的物体）
+2. **深入分析书法"形、势、意"三个层面的特点**（这是核心基础）：
+   - **形（形态特征）**：分析书法的形态特征、视觉形式、结构特点
+     → 转化为：产品的形态、结构、轮廓、比例、空间关系等本质形态特征
+     → 实现方式：通过产品的整体形态、结构设计、材料成型、立体造型等方式体现
+   - **势（气势动势）**：分析书法的气势、动势、力量感、节奏感
+     → 转化为：产品的结构动感、线条流动、力量传递、节奏变化等本质结构特征
+     → 实现方式：通过产品的结构设计、线条走向、材料强度、力学表现等方式体现
+   - **意（意境意蕴）**：分析书法的意境、意蕴、精神内涵、情感表达
+     → 转化为：产品的整体氛围、情感表达、文化气质、使用体验等本质氛围特征
+     → 实现方式：通过产品的材质选择、表面质感、光影效果、空间氛围等方式体现
+3. **深度转化思考**（关键步骤）：
+   - **材质转化**：如何将书法的笔触质感、墨色变化转化为产品的材质选择（如：金属、陶瓷、木材、玻璃等）和表面质感
+   - **结构转化**：如何将书法的结构布局、线条流动转化为产品的结构设计、力学表现、空间组织
+   - **形态转化**：如何将书法的形态特征、视觉形式转化为产品的整体形态、轮廓设计、比例关系
+   - **氛围转化**：如何将书法的意境意蕴、精神气质转化为产品的使用氛围、情感体验、文化表达
+4. **避免表面装饰**（严格禁止）：
+   - ❌ **禁止**：贴图、纹理、印花、印刷、喷涂、表面图案、表面装饰等任何表面处理方式
+   - ❌ **禁止**：浮雕、浮雕效果、凸起图案、浮雕雕刻等表面装饰
+   - ❌ **禁止**：简单的图案应用、表面纹理、表面印花等装饰性处理
+   - ✅ **必须**：从产品的本质设计出发，将书法特征融入材质、结构、形态、氛围等设计语言中
+5. **设计方案必须直接应用到图片中的物体上**，成为产品不可分割的一部分
+
+**重要要求（必须严格遵守）：**
+- **只生成图片中物体的设计方案**，不能是抽象的概念设计
+- 设计建议不能是单纯的平面设计（如海报、传单、卡片等）
+- 必须包含立体设计、3D应用、实际产品应用场景
+- **绝对不能是简单的表面纹理、印花、贴图、印刷、喷涂等表面装饰方式**
+- **明确排除：简单的表面纹理、印花图案、表面贴图、印刷装饰、喷涂图案、表面浮雕、表面雕刻等所有表面装饰方式**
+- **核心要求：设计必须从"形、势、意"三个层面深度思考，将书法的本质特征转化为产品的材质、结构、形态、氛围等设计语言**
+- **深度融合要求**：
+  - 设计必须与产品/材料深度融合，成为产品的一部分，而不是表面的装饰
+  - 应该采用：材质成型、结构设计、形态融合、空间组织、光影设计、质感表现等深入的应用方式
+  - 必须体现：产品的本质特征（材质、结构、形态、氛围）如何体现书法的"形、势、意"
+- **禁止使用浮雕、浮雕效果、凸起图案、浮雕雕刻等表面装饰**
+- **禁止使用简单的表面纹理和印花**，必须是与产品结构、形态、材料深度融合的设计
+- **只针对图片中的物体**：如果图片中是产品，就设计产品；如果图片中是包装，就设计包装；如果图片中是建筑，就设计建筑；不能生成图片中没有的物体的设计方案
+- 每个方案应该展示书法"形、势、意"的特点如何深度融入到图片中的物体中，成为其不可分割的一部分
+- **重点：不是简单地应用书法元素或进行表面装饰，而是从"形、势、意"三个层面思考，将书法的形态特征、气势动势、意境意蕴转化为图片中物体的材质、结构、形态、氛围等本质设计语言**
+
+每个方案需要包含：
+1. title: 方案标题（体现深度融合特点，必须明确是针对图片中的物体，必须体现"形、势、意"的转化，不能包含"贴图"、"印刷"、"喷涂"、"表面纹理"、"印花"、"浮雕"等表面装饰词汇）
+2. description: 方案描述（详细说明如何将书法"形、势、意"的特点深度融入到图片中的物体设计中，必须明确说明：
+   - **形（形态特征）的转化**：产品的形态、结构、轮廓、比例如何体现书法的形态特征（必须说明具体的形态转化方式，不能是表面装饰）
+   - **势（气势动势）的转化**：产品的结构、线条、动态感、力量感如何体现书法的气势和节奏（必须说明具体的结构转化方式，不能是表面装饰）
+   - **意（意境意蕴）的转化**：产品的材质、质感、氛围、情感表达如何体现书法的意境（必须说明具体的氛围转化方式，不能是表面装饰）
+   - 强调从"形、势、意"三个层面的本质转化（材质、结构、形态、氛围），而非表面装饰，必须明确说明是针对图片中的哪个物体）
+3. applications: 应用方式数组（3-5项，必须是具体的深度融合场景，针对图片中的物体，必须体现"形、势、意"的转化，如"产品形态体现书法形态特征"、"产品结构体现书法气势动势"、"产品材质和氛围体现书法意境意蕴"等，不能是"表面纹理"、"印花图案"、"表面贴图"、"印刷装饰"、"喷涂图案"、"浮雕效果"等表面装饰方式）
+
+请以JSON数组格式返回，格式如下：
+[
+    {
+        "id": "1",
+        "title": "方案标题",
+        "description": "方案描述",
+        "applications": ["应用1", "应用2", "应用3"]
+    },
+    {
+        "id": "2",
+        "title": "方案标题",
+        "description": "方案描述",
+        "applications": ["应用1", "应用2", "应用3"]
+    },
+    {
+        "id": "3",
+        "title": "方案标题",
+        "description": "方案描述",
+        "applications": ["应用1", "应用2", "应用3"]
+    }
+]`
+                            }
+                        ]
+                    }
+                ];
+
+                const result = await this.chatCompletions(messages);
+                
+                if (result.success) {
+                    try {
+                        const content = result.data.choices[0]?.message?.content || '';
+                        
+                        // 在控制台输出原始内容（用于调试）
+                        console.log('📥 API 原始返回内容:', content);
+                        
+                        // 方法1: 尝试直接解析整个内容
+                        let suggestions = null;
+                        try {
+                            suggestions = JSON.parse(content.trim());
+                            if (Array.isArray(suggestions) && suggestions.length > 0) {
+                                console.log('✅ 方法1成功: 直接解析');
+                                return { success: true, data: { suggestions } };
+                            }
+                        } catch (e) {
+                            console.log('⚠️ 方法1失败，尝试方法2...');
+                        }
+                        
+                        // 方法2: 提取 JSON 数组
+                        const jsonMatch = content.match(/\[[\s\S]*\]/);
+                        if (jsonMatch) {
+                            try {
+                                suggestions = JSON.parse(jsonMatch[0]);
+                                if (Array.isArray(suggestions) && suggestions.length > 0) {
+                                    console.log('✅ 方法2成功: 正则提取');
+                                    return { success: true, data: { suggestions } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法2失败，尝试方法3...');
+                            }
+                        }
+                        
+                        // 方法3: 查找代码块中的 JSON
+                        const codeBlockMatch = content.match(/```(?:json)?\s*(\[[\s\S]*?\])\s*```/);
+                        if (codeBlockMatch) {
+                            try {
+                                suggestions = JSON.parse(codeBlockMatch[1]);
+                                if (Array.isArray(suggestions) && suggestions.length > 0) {
+                                    console.log('✅ 方法3成功: 代码块提取');
+                                    return { success: true, data: { suggestions } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法3失败，尝试方法4...');
+                            }
+                        }
+                        
+                        // 方法4: 尝试修复常见的 JSON 格式问题
+                        let cleanedContent = content.trim();
+                        // 移除可能的 markdown 代码块标记
+                        cleanedContent = cleanedContent.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+                        // 移除前后的非 JSON 文本
+                        const firstBracket = cleanedContent.indexOf('[');
+                        const lastBracket = cleanedContent.lastIndexOf(']');
+                        if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+                            cleanedContent = cleanedContent.substring(firstBracket, lastBracket + 1);
+                            try {
+                                suggestions = JSON.parse(cleanedContent);
+                                if (Array.isArray(suggestions) && suggestions.length > 0) {
+                                    console.log('✅ 方法4成功: 清理后解析');
+                                    return { success: true, data: { suggestions } };
+                                }
+                            } catch (e) {
+                                console.log('⚠️ 方法4失败');
+                            }
+                        }
+                        
+                        // 所有方法都失败，返回错误和原始内容
+                        console.error('❌ 所有解析方法都失败');
+                        console.error('原始内容:', content);
+                        return { 
+                            success: false, 
+                            error: 'API返回格式不正确，无法解析设计建议。请查看控制台获取详细信息。',
+                            rawContent: content,
+                            suggestion: 'API返回的内容可能包含非JSON文本，请检查提示词或联系技术支持。'
+                        };
+                    } catch (parseError) {
+                        console.error('❌ 解析过程出错:', parseError);
+                        return { 
+                            success: false, 
+                            error: `解析错误: ${parseError.message}`,
+                            rawContent: result.data.choices[0]?.message?.content 
+                        };
+                    }
+                }
+                
+                return result;
+            },
+
+            // 图像生成 API（文生图）
+            async generateImage(prompt, options = {}) {
+                if (!DOUBAO_API_CONFIG.apiKey) {
+                    return { 
+                        success: false, 
+                        error: '请先配置 ARK_API_KEY' 
+                    };
+                }
+
+                // 确保提示词中明确要求不包含文字和浮雕
+                // 强制在 prompt 末尾添加禁止文字和浮雕的要求（无论原提示词中是否已有）
+                let finalPrompt = prompt;
+                
+                // 扩展的禁止文字和具体书法字关键词列表（更全面）
+                const noTextKeywords = [
+                    'no text',
+                    'no words',
+                    'no letters',
+                    'no numbers',
+                    'no digits',
+                    'no characters',
+                    'no typography',
+                    'no writing',
+                    'no script',
+                    'no font',
+                    'no typeface',
+                    'no calligraphy text',
+                    'no calligraphy words',
+                    'no calligraphy letters',
+                    'no calligraphy characters',
+                    'no calligraphy characters visible',
+                    'no recognizable calligraphy characters',
+                    'no specific calligraphy characters',
+                    'no calligraphy font',
+                    'no calligraphy typeface',
+                    'no calligraphy font style',
+                    'no calligraphy font design',
+                    'no calligraphy font effect',
+                    'no calligraphy font decoration',
+                    'no calligraphy glyphs',
+                    'no calligraphy symbols',
+                    'no calligraphy writing',
+                    'no calligraphy script',
+                    'no readable calligraphy',
+                    'no legible calligraphy',
+                    'no calligraphy text content',
+                    'no calligraphy word forms',
+                    'no calligraphy letter forms',
+                    'text-free',
+                    'wordless',
+                    'letterless',
+                    'characterless',
+                    'no symbols',
+                    'no signs',
+                    'no inscriptions',
+                    'no labels',
+                    'no captions',
+                    'no titles',
+                    'no text overlay',
+                    'no text elements',
+                    'no written content',
+                    'no written text',
+                    'no readable characters',
+                    'no legible characters',
+                    'no recognizable characters',
+                    'no specific characters',
+                    'no character forms',
+                    'no glyphs',
+                    'pure visual',
+                    'visual only',
+                    'no language',
+                    'no written language',
+                    'abstract calligraphy style only',
+                    'calligraphy brush strokes only',
+                    'calligraphy rhythm only',
+                    'no actual calligraphy characters'
+                ];
+                
+                const noReliefKeywords = [
+                    'no relief',
+                    'no bas-relief',
+                    'no emboss',
+                    'no raised',
+                    'no relief carving',
+                    'no relief sculpture'
+                ];
+                
+                // 检查 prompt 中是否已经包含禁止文字的关键词（但即使有，我们也会强制添加以确保）
+                const hasNoTextKeyword = noTextKeywords.some(keyword => 
+                    finalPrompt.toLowerCase().includes(keyword.toLowerCase())
+                );
+                
+                // 检查 prompt 中是否已经包含禁止浮雕的关键词
+                const hasNoReliefKeyword = noReliefKeywords.some(keyword => 
+                    finalPrompt.toLowerCase().includes(keyword.toLowerCase())
+                );
+                
+                // 构建负面关键词列表（强制添加，确保不包含文字）
+                let negativeKeywords = [];
+                
+                // 强制添加禁止文字和具体书法字的关键词（即使原提示词中已有，也再次强调）
+                negativeKeywords.push('no text, no words, no letters, no numbers, no digits, no characters, no typography, no writing, no script, no font, no typeface, no calligraphy text, no calligraphy words, no calligraphy letters, no calligraphy characters, no calligraphy characters visible, no recognizable calligraphy characters, no specific calligraphy characters, no calligraphy font, no calligraphy typeface, no calligraphy font style, no calligraphy font design, no calligraphy font effect, no calligraphy font decoration, no calligraphy glyphs, no calligraphy symbols, no calligraphy writing, no calligraphy script, no readable calligraphy, no legible calligraphy, no calligraphy text content, no calligraphy word forms, no calligraphy letter forms, no readable characters, no legible characters, no recognizable characters, no specific characters, no character forms, no glyphs, text-free, wordless, letterless, characterless, no symbols, no signs, no inscriptions, no labels, no captions, no titles, no text overlay, no text elements, no written content, no written text, pure visual design, visual only, no language elements, no written language, abstract calligraphy style only, calligraphy brush strokes only, calligraphy rhythm only, no actual calligraphy characters, no calligraphy fonts of any kind');
+                
+                if (!hasNoReliefKeyword) {
+                    negativeKeywords.push('no relief, no bas-relief, no emboss, no raised surface, no relief carving, no relief sculpture, no raised pattern');
+                }
+                
+                // 强制添加负面关键词（确保不包含文字、具体书法字和书法字体）
+                // 特别强调：图片中绝对不能出现任何书法字体或书法字
+                finalPrompt = `${prompt}, ${negativeKeywords.join(', ')}, absolutely no text, no written content, no specific calligraphy characters, no recognizable calligraphy characters, no actual calligraphy characters of any kind, no calligraphy fonts, no calligraphy typefaces, no calligraphy font styles, no calligraphy font designs, no calligraphy font effects, absolutely no calligraphy fonts in the image, no calligraphy fonts visible, no calligraphy fonts of any kind, no calligraphy characters in the image, no calligraphy text in the image, no calligraphy writing in the image, no calligraphy words in the image, the image must not contain any calligraphy fonts or calligraphy characters, only abstract calligraphy style, brush strokes, rhythm and visual elements, pure visual design only`;
+
+                const requestBody = {
+                    model: options.model || DOUBAO_API_CONFIG.imageModel || 'doubao-seedream-4-5-251128',
+                    prompt: finalPrompt,
+                    sequential_image_generation: options.sequentialImageGeneration || 'disabled',
+                    response_format: options.responseFormat || 'url',
+                    size: options.size || '2K', // 可选: 1K, 2K, 4K
+                    stream: options.stream || false,
+                    watermark: options.watermark !== undefined ? options.watermark : true
+                };
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), DOUBAO_API_CONFIG.imageTimeout || 300000);
+
+                    const response = await fetch(DOUBAO_API_CONFIG.imageGenerationURL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${DOUBAO_API_CONFIG.apiKey}`
+                        },
+                        body: JSON.stringify(requestBody),
+                        signal: controller.signal
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                        throw new Error(errorData.error?.message || errorData.message || `HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    console.log('📥 图像生成API响应:', data);
+                    
+                    // 检查响应格式
+                    if (!data) {
+                        console.error('❌ API返回数据为空');
+                        return { success: false, error: 'API返回数据为空' };
+                    }
+                    
+                    return { success: true, data };
+                } catch (error) {
+                    console.error('❌ 图像生成错误:', error);
+                    if (error.name === 'AbortError') {
+                        return { 
+                            success: false, 
+                            error: '图像生成请求超时（已等待5分钟）。图像生成可能需要更长时间，请稍后重试或检查网络连接。',
+                            timeout: true
+                        };
+                    }
+                    return { success: false, error: error.message || '图像生成失败' };
+                }
+            },
+
+            // 生成设计方案（使用豆包 API 文生图模型）
+            async generateDesigns(calligraphyFeatures, productImageBase64, suggestions) {
+                // 步骤1: 生成设计方案的提示词
+                const featuresText = JSON.stringify(calligraphyFeatures, null, 2);
+                const suggestionsText = JSON.stringify(suggestions, null, 2);
+                
+                const messages = [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'image_url',
+                                image_url: {
+                                    url: productImageBase64
+                                }
+                            },
+                            {
+                                type: 'text',
+                                text: `基于以下信息，为每个设计建议生成一个详细的图像生成提示词（prompt）：
+
+书法特征（特别是"形、势、意"三个层面）：
+${featuresText}
+
+设计建议（每个建议包含 title、description 和 applications）：
+${suggestionsText}
+
+**核心设计理念：深度融合，避免表面装饰，现代未来风格**
+- **必须从"形、势、意"三个层面深度思考**，将书法的本质特征转化为产品的设计语言
+- **绝对禁止简单的表面装饰**：不能是贴图、纹理、印花、印刷、喷涂等表面处理方式
+- **必须深度融合**：将书法的"形、势、意"转化为产品的材质、结构、形态、氛围等本质设计元素
+- **重要：必须根据设计建议中的描述（description）生成图像**，不需要参考标题（title）和应用方式（applications）
+- **重要：提示词中绝对不能出现具体的书法名称**（如行草、楷书、隶书、篆书、草书、行书、魏碑、颜体、柳体、欧体、赵体等），只能使用抽象的艺术特征描述（如笔触、线条、节奏、韵律、动感、力量、优雅等）
+- **重要：生成的图片上绝对不能出现任何书法字体、书法字型、书法字符等**，只能保留书法的抽象特征（笔触、线条、节奏、韵律等），不能出现任何可识别、可读的书法字符或书法字体
+- **重要：设计必须具有现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征**，将传统书法的"形、势、意"与现代科技风格完美融合
+
+请为每个设计建议生成一个详细的图像生成提示词，要求：
+
+**重要：只根据描述（description）生成图像**
+- 每个设计建议都包含一个 description 字段，详细描述了如何将书法"形、势、意"的特点深度融入到产品设计中
+- **生成的图像必须清晰展示描述中的设计方案**，让描述中的设计要点都能在图像中看到具体的实现效果
+- **提示词必须基于描述（description）来构建**，将描述中的设计理念转化为详细的视觉描述
+- **不需要参考标题（title）和应用方式（applications）**，只需要根据描述（description）来生成图像
+- **重要**：必须将描述中的文字内容转化为详细的视觉描述，通过材质、结构、形态、氛围、光影、质感等视觉元素来实现描述中的设计理念
+1. **重要：生成的图片必须只显示图片中物体的设计方案**
+   - 生成的图片应该展示图片中实际存在的物体，并显示如何将书法"形、势、意"的特点深度应用到这些物体上
+   - 不能生成图片中没有的物体或抽象的环境设计
+   - 必须明确是针对图片中的哪个物体进行设计
+
+2. **重点融合书法的"形、势、意"特点**（这是核心要求，必须从本质层面转化）：
+   - **形（形态特征）的转化**：
+     * 分析书法的形态特征、视觉形式、结构特点
+     * 转化为：产品的形态、结构、轮廓、比例、空间关系等本质形态特征
+     * 在提示词中体现：通过产品的整体形态设计、结构设计、材料成型、立体造型等方式，让产品的形态特征体现书法的形态特征
+     * 禁止：表面图案、表面纹理、表面装饰等
+   - **势（气势动势）的转化**：
+     * 分析书法的气势、动势、力量感、节奏感
+     * 转化为：产品的结构动感、线条流动、力量传递、节奏变化等本质结构特征
+     * 在提示词中体现：通过产品的结构设计、线条走向、材料强度、力学表现、空间组织等方式，让产品的结构特征体现书法的气势动势
+     * 禁止：表面图案、表面纹理、表面装饰等
+   - **意（意境意蕴）的转化**：
+     * 分析书法的意境、意蕴、精神内涵、情感表达
+     * 转化为：产品的整体氛围、情感表达、文化气质、使用体验等本质氛围特征
+     * 在提示词中体现：通过产品的材质选择、表面质感、光影效果、空间氛围、色彩表达等方式，让产品的氛围特征体现书法的意境意蕴
+     * 禁止：表面图案、表面纹理、表面装饰等
+
+3. **深度融合要求**（必须体现在提示词中）：
+   - **材质转化**：将书法的笔触质感、墨色变化转化为产品的材质选择，优先选择具有现代感、未来感、高科技感和数字化特征的材质（如发光材料、透明材料、金属质感、碳纤维、玻璃、亚克力、LED材料、全息材料、虚拟材质、数字纹理、智能材料、响应式材料、AI驱动材料、交互式表面等），同时保持极简主义和流线型设计的质感表现
+   - **结构转化**：将书法的结构布局、线条流动转化为产品的结构设计、力学表现、空间组织，体现现代感、未来感、高科技感、数字化特征和流线型设计（如流线型、几何形态、数字化结构、虚拟空间组织、智能结构、自适应结构、AI优化结构等）
+   - **形态转化**：将书法的形态特征、视觉形式转化为产品的整体形态、轮廓设计、比例关系，体现极简主义、流线型设计和未来感（如简洁的线条、纯粹的形态、前瞻性的轮廓、流畅的曲线、流线型轮廓、智能形态等）
+   - **氛围转化**：将书法的意境意蕴、精神气质转化为产品的使用氛围、情感体验、文化表达，体现数字化风格、智能交互和AI驱动设计特征（如沉浸式体验、数字空间氛围、未来感的情感表达、智能交互氛围、AI驱动的用户体验等）
+
+4. **绝对不能包含具体的书法字、可识别的书法字符、书法字形等**
+
+4.1. **重要：提示词中绝对不能出现具体的书法名称**
+   - 禁止包含：行草、楷书、隶书、篆书、草书、行书、魏碑、颜体、柳体、欧体、赵体、王羲之、王献之、张旭、怀素、米芾、苏轼、黄庭坚、颜真卿、柳公权、欧阳询、赵孟頫等任何具体的书法名称、书体名称、书法家名称
+   - 禁止包含：任何具体的书法风格名称、书法流派名称、书法类型名称
+   - **只能使用抽象的描述**：如"流畅的笔触"、"有力的线条"、"动态的节奏"、"优雅的形态"等抽象特征描述
+   - **必须避免**：任何可能让人联想到具体书法类型或书法家的词汇
+   - 提示词中应使用：抽象的艺术特征描述（如笔触、线条、节奏、韵律、动感、力量、优雅等），而不是具体的书法名称
+
+5. **绝对禁止表面装饰**（必须在提示词中明确禁止）：
+   - ❌ 禁止：贴图、纹理、印花、印刷、喷涂、表面图案、表面装饰等任何表面处理方式
+   - ❌ 禁止：浮雕、浮雕效果、凸起图案、浮雕雕刻等表面装饰
+   - ❌ 禁止：简单的图案应用、表面纹理、表面印花等装饰性处理
+   - ✅ 必须：从产品的本质设计出发，将书法特征融入材质、结构、形态、氛围等设计语言中
+
+6. 结合图片中物体的特点，将书法"形、势、意"的特点与物体形态、结构、材料深度融合
+
+7. 包含设计细节（材质、结构、形态、氛围、光影、质感等本质设计元素）
+
+8. **避免简单的贴图和纹理**：设计必须从"形、势、意"三个层面深度体现，不能只是表面的图案应用
+
+9. **重要：设计风格要求**（必须在提示词中体现，所有风格特征必须融合）：
+   - **现代感（Modern）**：设计必须具有强烈的现代感，体现当代设计美学
+     * 在提示词中应包含：modern, contemporary, modern design, contemporary design, modern aesthetic, contemporary style, current design, present-day design, modern era, contemporary art等关键词
+   - **未来感（Futuristic）**：设计必须具有未来感，体现科技感、前瞻性、创新性
+     * 在提示词中应包含：futuristic, future design, advanced technology, innovative design, cutting-edge, forward-looking, sci-fi aesthetic, high-tech, modern technology, digital age, next-generation design, future-forward, tomorrow's design等关键词
+   - **极简主义（Minimalism）**：设计必须体现极简主义美学，简洁、纯粹、优雅
+     * 在提示词中应包含：minimalist, minimalism, clean design, simple, elegant, pure, refined, essential, stripped-down, less is more, simplicity, clean lines, uncluttered, minimal aesthetic, minimalist approach等关键词
+   - **流线型设计（Streamlined Design）**：设计必须具有流线型特征，流畅、动感、优雅
+     * 在提示词中应包含：streamlined, streamlined design, flowing lines, smooth curves, aerodynamic, fluid design, sleek, smooth, flowing, dynamic lines, organic curves, graceful flow, seamless integration等关键词
+   - **高科技感（High-Tech）**：设计必须体现高科技感，具有科技感和技术感
+     * 在提示词中应包含：high-tech, high technology, tech aesthetic, technological, advanced tech, cutting-edge technology, state-of-the-art, tech-driven, technology-forward, innovative technology, smart technology等关键词
+   - **数字化风格（Digital Style）**：设计必须体现数字化特征，具有数字时代的美学
+     * 在提示词中应包含：digital, digital design, digital aesthetic, digital age, cyber, virtual, computational design, algorithmic, data-driven design, digital transformation, digital era, cybernetic, digital-native, pixel-perfect等关键词
+   - **前卫、创新、智能化（Avant-garde, Innovative, Intelligent）**：设计必须具有前卫性、创新性和智能化特征
+     * 在提示词中应包含：avant-garde, innovative, intelligent, smart, intelligent design, smart design, innovative approach, breakthrough design, revolutionary, pioneering, groundbreaking, intelligent system, smart technology, AI-enhanced, intelligent interface等关键词
+   - **AI驱动的设计（AI-Driven Design）**：设计必须体现AI驱动的特征，具有人工智能设计的美学
+     * 在提示词中应包含：AI-driven design, AI-generated, artificial intelligence design, machine learning design, AI-powered, AI-enhanced design, algorithmic design, neural network design, AI aesthetic, intelligent automation, AI-inspired, machine intelligence等关键词
+   - **智能交互（Smart Interaction）**：设计必须体现智能交互特征，具有交互性和响应性
+     * 在提示词中应包含：smart interaction, interactive design, responsive design, intelligent interface, smart interface, interactive technology, responsive system, intelligent response, adaptive design, interactive experience, smart connectivity, intelligent communication等关键词
+   - **综合风格**：以上所有风格特征必须融合在一起，创造出具有现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计
+
+9.1. **必须包含的视觉描述词**（这些描述词必须在所有生成的图像提示词中体现）：
+   - **简洁现代**：minimalistic and modern, minimalistic style, clean modern aesthetic, contemporary minimalism
+   - **极简风格**：minimalistic style, minimalist approach, clean minimal design, pure minimalism
+   - **清新而有力的线条**：fresh and bold lines, clean bold lines, strong clean lines, vibrant lines, crisp lines
+   - **柔和渐变**：soft gradients, gentle gradients, smooth color transitions, subtle gradients, soft color blending
+   - **未来感**：futuristic vibe, futuristic aesthetic, future-forward design, sci-fi atmosphere
+   - **科技感十足**：tech-inspired, technology-driven, high-tech aesthetic, tech-forward design, technological feel
+   - **流畅曲线**：fluid curves, smooth flowing curves, organic curves, graceful curves, seamless curves
+   - **高级感材质**：luxurious textures, premium textures, high-end materials, sophisticated textures, elegant textures
+   - **光影互动**：light and shadow interaction, dynamic lighting, interplay of light and shadow, dramatic lighting, light play
+   - **抽象艺术**：abstract art, abstract aesthetic, abstract design, non-representational, abstract visual language
+   - **数字化效果**：digital effect, digital aesthetic, digital rendering, digital processing, digital transformation
+   - **锐利对比**：sharp contrast, high contrast, bold contrast, dramatic contrast, strong visual contrast
+   - **清晰的几何形状**：clear geometric shapes, defined geometric forms, precise geometry, geometric precision, clean geometric design
+   - **光滑金属感**：sleek metallic finish, polished metal, glossy metallic surface, reflective metal, metallic sheen
+   - **动态设计**：dynamic design, dynamic composition, movement in design, energetic design, dynamic visual flow
+   - **重要**：以上所有描述词必须自然地融入到提示词中，与设计理念完美结合，创造出具有这些视觉特征的设计作品
+
+10. **绝对禁止条件：图片中绝对不能出现书法字体或书法字**
+   - **这是最重要的生图条件之一**：生成的图片中绝对不能包含任何书法字体、书法字型、书法字符、书法字形、书法字等
+   - **禁止包含**：任何可识别、可读的书法字符、书法字体、书法字型、书法字形、书法字迹、书法文字、书法字母、书法符号、任何形式的书法字等
+   - **只能保留**：书法的抽象特征（笔触风格、节奏韵律、线条、纹理、动感等），不能出现任何具体的书法字符或书法字体
+   - **提示词中必须明确包含**：no calligraphy font, no calligraphy typeface, no calligraphy characters, no calligraphy text, no calligraphy writing, no calligraphy script, no readable calligraphy, no legible calligraphy, no actual calligraphy characters, no calligraphy glyphs, no calligraphy symbols, absolutely no calligraphy fonts in the image, no calligraphy fonts visible, no calligraphy fonts of any kind, no calligraphy characters in the image, no calligraphy text in the image, no calligraphy writing in the image
+   - **提示词中必须避免**：calligraphy font, calligraphy typeface, calligraphy characters, calligraphy text, calligraphy writing, calligraphy script, readable calligraphy, legible calligraphy, actual calligraphy characters, calligraphy glyphs, calligraphy symbols等任何与书法字体或书法字相关的词汇
+   - **重要**：这个条件必须在所有生成的图像提示词中明确体现，确保生成的图片中绝对不会出现任何书法字体或书法字
+   - **这是最重要的生图条件之一**：生成的图片中绝对不能包含任何书法字体、书法字型、书法字符、书法字形等
+   - **禁止包含**：任何可识别、可读的书法字符、书法字体、书法字型、书法字形、书法字迹、书法文字、书法字母、书法符号等
+   - **只能保留**：书法的抽象特征（笔触风格、节奏韵律、线条、纹理、动感等），不能出现任何具体的书法字符或书法字体
+   - **提示词中必须明确包含**：no calligraphy font, no calligraphy typeface, no calligraphy characters, no calligraphy text, no calligraphy writing, no calligraphy script, no readable calligraphy, no legible calligraphy, no actual calligraphy characters, no calligraphy glyphs, no calligraphy symbols, absolutely no calligraphy fonts in the image, no calligraphy fonts visible, no calligraphy fonts of any kind
+   - **提示词中必须避免**：calligraphy font, calligraphy typeface, calligraphy characters, calligraphy text, calligraphy writing, calligraphy script, readable calligraphy, legible calligraphy, actual calligraphy characters, calligraphy glyphs, calligraphy symbols等任何与书法字体相关的词汇
+   - **重要**：这个条件必须在所有生成的图像提示词中明确体现，确保生成的图片中绝对不会出现任何书法字体
+
+11. 适合用于图像生成 AI
+
+12. **生成的图片应该清晰展示图片中物体的设计方案**，体现书法"形、势、意"的深度融合（通过材质、结构、形态、氛围等本质设计元素），同时必须具有现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征，**并且绝对不包含任何书法字体**，而不是抽象的概念图或简单的表面装饰
+5. **重要：生成的图片中绝对不能包含任何文字、字母、数字、符号或文字元素**
+   - 禁止包含：文字、字母、数字、符号、标点、字体、排版、文字内容、文字元素、文字叠加、标签、标题、说明文字、任何形式的文字内容
+6. **重要：生成的图片中绝对不能包含具体的书法字、可识别的书法字符、书法字形、书法字体等**
+   - 禁止包含：具体的书法字、可识别的书法字符、书法字形、书法字迹、书法文字、书法字母、书法字符、可读的书法内容、可识别的书法符号、书法字的形式、任何具体的书法字
+   - **绝对禁止书法字体**：禁止包含任何书法字体、书法字型、书法字体样式、书法字体效果、书法字体设计、书法字体装饰等
+   - **只能保留书法的抽象特征**：书法的笔触风格、节奏韵律、线条、纹理、动感等抽象视觉元素
+   - **不能出现**：任何可识别、可读、具体的书法字符、字形、字迹、字体
+   - 提示词中必须明确包含：no text, no words, no letters, no numbers, no characters, no typography, no writing, no script, no font, no calligraphy text, no calligraphy words, no calligraphy letters, no calligraphy characters, no calligraphy characters visible, no recognizable calligraphy characters, no specific calligraphy characters, no calligraphy font, no calligraphy typeface, no calligraphy font style, no calligraphy font design, no readable calligraphy, no legible calligraphy, no actual calligraphy characters, no calligraphy glyphs, no calligraphy symbols, abstract calligraphy style only, calligraphy brush strokes only, calligraphy rhythm only, text-free, wordless, pure visual design only
+   - 提示词中必须避免：text, words, letters, numbers, characters, typography, writing, script, font, typeface, calligraphy text, calligraphy words, calligraphy letters, calligraphy characters, calligraphy font, calligraphy typeface, calligraphy font style, calligraphy font design, calligraphy glyphs, calligraphy symbols, calligraphy writing, calligraphy script, readable calligraphy, legible calligraphy, specific calligraphy characters, recognizable calligraphy characters, actual calligraphy characters, symbols, signs, inscriptions, labels, captions, titles, text overlay, written content等任何与文字、书法字或书法字体相关的词汇
+6. **重要：生成的图片中绝对不能包含浮雕、浮雕效果、凸起图案、浮雕雕刻等元素**
+
+7. **重要：必须体现立体设计、3D效果或实际产品应用场景，不能是单纯的平面设计**
+
+8. **重要：绝对不能是普通的表面贴图、印刷、喷涂等简单装饰方式**
+
+9. **重要：绝对不能是简单的表面纹理、印花图案等表面装饰**
+   - **核心要求**：设计必须与产品/材料深度融合，成为产品的一部分，通过材质、结构、形态、氛围等本质设计元素体现
+   - **明确排除**：简单的表面纹理、印花图案、表面贴图、印刷装饰、喷涂图案、表面浮雕、表面雕刻等所有表面装饰方式
+   - **应该体现**：材质成型、结构设计、形态融合、空间组织、光影设计、质感表现等深入的应用方式
+   - **禁止使用**：浮雕、浮雕效果、凸起图案、浮雕雕刻等表面装饰
+   - **禁止使用**：简单的表面纹理和印花，必须是与产品结构、形态、材料深度融合的设计
+   - **重要：只针对图片中实际存在的物体进行设计**
+   - **具体应用场景**（必须从"形、势、意"本质转化，不能是表面装饰）：
+     * 如果图片中是产品包装：要体现包装的立体结构、折叠效果、三维展示，以及设计如何通过包装材料的成型、结构设计、形态融合等方式体现书法的"形、势、意"（如材料成型、结构设计、形态融合等），但不能是浮雕效果，也不能是简单的表面纹理或印花
+     * 如果图片中是建筑或空间：要体现墙面、天花板、地面等立体空间的设计效果，以及设计如何通过建筑结构、材料选择、空间组织等方式体现书法的"形、势、意"（如结构融合、材料成型、空间组织等），但不能是浮雕装饰，也不能是简单的表面纹理或印花
+     * 如果图片中是产品：要体现产品形态、结构、材料的深度融合，以及设计如何通过产品的材质、结构、形态、氛围等本质设计元素体现书法的"形、势、意"（如材质成型、结构设计、形态融合、氛围营造等），不能是简单的表面印刷、贴图、纹理或印花，也不能是浮雕效果
+     * 如果图片中是建筑元素：要体现建筑立体的结构、光影效果、空间层次，以及设计如何通过建筑的结构、材料、形态、氛围等方式体现书法的"形、势、意"（如结构融合、材料成型、形态设计、氛围营造等），但不能是浮雕装饰，也不能是简单的表面纹理或印花
+   - **不能生成图片中没有的物体的设计方案**，必须基于图片中实际存在的物体
+   - **提示词中应包含**：3D、立体、空间、深度、光影、透视、质感、材质、结构、形态、氛围、成型、融合、形态融合、结构设计、材质选择、空间组织、光影设计、质感表现等关键词（体现本质设计元素）
+   - **提示词中应避免**：表面纹理、印花、贴图、印刷、喷涂、表面装饰、平面图案、浮雕、浮雕效果、凸起、浮雕雕刻、bas-relief、emboss、raised pattern等词汇（禁止表面装饰）
+   - **提示词中必须包含禁止文字和具体书法字的关键词**：no text, no words, no letters, no numbers, no characters, no typography, no writing, no calligraphy text, no calligraphy words, no calligraphy letters, no calligraphy characters, no calligraphy characters visible, no recognizable calligraphy characters, no specific calligraphy characters, no readable calligraphy, no legible calligraphy, no actual calligraphy characters, abstract calligraphy style only, calligraphy brush strokes only, calligraphy rhythm only, text-free, wordless, pure visual design only
+   - 提示词中应避免：贴图、印刷、喷涂、表面装饰、平面图案、浮雕、浮雕效果、凸起、浮雕雕刻、bas-relief、emboss、raised pattern等词汇
+   - **提示词中必须避免任何与文字、具体书法字或书法字体相关的词汇**：text, words, letters, numbers, characters, typography, writing, script, font, typeface, calligraphy text, calligraphy words, calligraphy letters, calligraphy characters, calligraphy font, calligraphy typeface, calligraphy font style, calligraphy font design, calligraphy font effect, calligraphy glyphs, calligraphy symbols, calligraphy writing, calligraphy script, readable calligraphy, legible calligraphy, specific calligraphy characters, recognizable calligraphy characters, actual calligraphy characters, symbols, signs, inscriptions, labels, captions, titles, text overlay, written content等
+   - **提示词中应强调**：只保留书法的抽象特征（笔触风格、节奏韵律、线条、纹理、动感等），不能出现任何可识别、可读、具体的书法字符、书法字体或书法字型
+
+请以JSON数组格式返回，每个元素包含：
+{
+    "id": "方案ID（必须与设计建议中的id对应）",
+    "prompt": "详细的图像生成提示词，必须基于设计建议中的描述（description）来构建，将描述中的设计理念转化为详细的视觉描述，通过材质、结构、形态、氛围等视觉元素来实现"
+}
+
+**重要要求**：
+- 每个返回的元素必须对应一个设计建议
+- **prompt 必须基于设计建议中的 description（描述）来构建**，将描述中的设计理念转化为详细的视觉描述
+- **不需要使用 title 和 applications**，只需要根据 description 来生成图像
+- prompt 中必须将描述中的文字内容转化为详细的视觉描述，通过材质、结构、形态、氛围、光影、质感等视觉元素来实现描述中的设计理念
+- prompt 必须详细描述如何通过视觉元素（材质、结构、形态、氛围、光影、质感等）来实现描述中的设计方案
+- **prompt 中绝对不能出现具体的书法名称**（如行草、楷书、隶书、篆书、草书、行书、魏碑、颜体、柳体等），只能使用抽象的艺术特征描述（如笔触、线条、节奏、韵律、动感、力量、优雅等）
+- **prompt 中绝对不能出现任何书法字体、书法字型、书法字体样式等**，只能使用抽象的艺术特征描述，不能出现任何可识别、可读的书法字符或书法字体
+- **绝对禁止条件：图片中绝对不能出现书法字体或书法字**（这是最重要的生图条件之一）
+  * prompt 中必须明确包含：no calligraphy font, no calligraphy typeface, no calligraphy characters, no calligraphy text, no calligraphy writing, no calligraphy script, no readable calligraphy, no legible calligraphy, no actual calligraphy characters, no calligraphy glyphs, no calligraphy symbols, absolutely no calligraphy fonts in the image, no calligraphy fonts visible, no calligraphy fonts of any kind, no calligraphy characters in the image, no calligraphy text in the image, no calligraphy writing in the image, no calligraphy words in the image
+  * prompt 中必须避免：calligraphy font, calligraphy typeface, calligraphy characters, calligraphy text, calligraphy writing, calligraphy script, calligraphy words, readable calligraphy, legible calligraphy, actual calligraphy characters, calligraphy glyphs, calligraphy symbols等任何与书法字体或书法字相关的词汇
+  * **重要**：这个条件必须在所有生成的图像提示词中明确体现，确保生成的图片中绝对不会出现任何书法字体或书法字
+- **prompt 中必须体现现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征**，必须包含以下风格关键词：
+  * 现代感：modern, contemporary, modern design, contemporary design, modern aesthetic, contemporary style, current design, present-day design, modern era, contemporary art
+  * 未来感：futuristic, future design, advanced technology, innovative design, cutting-edge, forward-looking, sci-fi aesthetic, high-tech, modern technology, digital age, next-generation design, future-forward, tomorrow's design
+  * 极简主义：minimalist, minimalism, clean design, simple, elegant, pure, refined, essential, stripped-down, less is more, simplicity, clean lines, uncluttered, minimal aesthetic, minimalist approach
+  * 流线型设计：streamlined, streamlined design, flowing lines, smooth curves, aerodynamic, fluid design, sleek, smooth, flowing, dynamic lines, organic curves, graceful flow, seamless integration
+  * 高科技感：high-tech, high technology, tech aesthetic, technological, advanced tech, cutting-edge technology, state-of-the-art, tech-driven, technology-forward, innovative technology, smart technology
+  * 数字化风格：digital, digital design, digital aesthetic, digital age, cyber, virtual, computational design, algorithmic, data-driven design, digital transformation, digital era, cybernetic, digital-native, pixel-perfect
+  * 前卫、创新、智能化：avant-garde, innovative, intelligent, smart, intelligent design, smart design, innovative approach, breakthrough design, revolutionary, pioneering, groundbreaking, intelligent system, smart technology, AI-enhanced, intelligent interface
+  * AI驱动的设计：AI-driven design, AI-generated, artificial intelligence design, machine learning design, AI-powered, AI-enhanced design, algorithmic design, neural network design, AI aesthetic, intelligent automation, AI-inspired, machine intelligence
+  * 智能交互：smart interaction, interactive design, responsive design, intelligent interface, smart interface, interactive technology, responsive system, intelligent response, adaptive design, interactive experience, smart connectivity, intelligent communication
+- **prompt 中必须包含以下视觉描述词**（这些描述词必须在所有生成的图像提示词中体现）：
+  * 简洁现代：minimalistic and modern, minimalistic style, clean modern aesthetic, contemporary minimalism
+  * 极简风格：minimalistic style, minimalist approach, clean minimal design, pure minimalism
+  * 清新而有力的线条：fresh and bold lines, clean bold lines, strong clean lines, vibrant lines, crisp lines
+  * 柔和渐变：soft gradients, gentle gradients, smooth color transitions, subtle gradients, soft color blending
+  * 未来感：futuristic vibe, futuristic aesthetic, future-forward design, sci-fi atmosphere
+  * 科技感十足：tech-inspired, technology-driven, high-tech aesthetic, tech-forward design, technological feel
+  * 流畅曲线：fluid curves, smooth flowing curves, organic curves, graceful curves, seamless curves
+  * 高级感材质：luxurious textures, premium textures, high-end materials, sophisticated textures, elegant textures
+  * 光影互动：light and shadow interaction, dynamic lighting, interplay of light and shadow, dramatic lighting, light play
+  * 抽象艺术：abstract art, abstract aesthetic, abstract design, non-representational, abstract visual language
+  * 数字化效果：digital effect, digital aesthetic, digital rendering, digital processing, digital transformation
+  * 锐利对比：sharp contrast, high contrast, bold contrast, dramatic contrast, strong visual contrast
+  * 清晰的几何形状：clear geometric shapes, defined geometric forms, precise geometry, geometric precision, clean geometric design
+  * 光滑金属感：sleek metallic finish, polished metal, glossy metallic surface, reflective metal, metallic sheen
+  * 动态设计：dynamic design, dynamic composition, movement in design, energetic design, dynamic visual flow
+  * **重要**：以上所有描述词必须自然地融入到提示词中，与设计理念完美结合
+
+返回格式：
+[
+    {
+        "id": "1",
+        "prompt": "详细的提示词，基于设计建议1中的描述（description），将描述中的设计理念转化为详细的视觉描述，必须体现现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征，必须包含简洁现代、极简风格、清新而有力的线条、柔和渐变、未来感、科技感十足、流畅曲线、高级感材质、光影互动、抽象艺术、数字化效果、锐利对比、清晰的几何形状、光滑金属感、动态设计等视觉描述词，并且必须明确包含 no calligraphy font, no calligraphy typeface, no calligraphy characters, absolutely no calligraphy fonts in the image, no calligraphy text in the image, no calligraphy writing in the image 等禁止书法字体和书法字的条件..."
+    },
+    {
+        "id": "2",
+        "prompt": "详细的提示词，基于设计建议2中的描述（description），将描述中的设计理念转化为详细的视觉描述，必须体现现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征，必须包含简洁现代、极简风格、清新而有力的线条、柔和渐变、未来感、科技感十足、流畅曲线、高级感材质、光影互动、抽象艺术、数字化效果、锐利对比、清晰的几何形状、光滑金属感、动态设计等视觉描述词，并且必须明确包含 no calligraphy font, no calligraphy typeface, no calligraphy characters, absolutely no calligraphy fonts in the image, no calligraphy text in the image, no calligraphy writing in the image 等禁止书法字体和书法字的条件..."
+    },
+    {
+        "id": "3",
+        "prompt": "详细的提示词，基于设计建议3中的描述（description），将描述中的设计理念转化为详细的视觉描述，必须体现现代感、未来感、极简主义、流线型设计、高科技感、数字化风格、前卫创新智能化、AI驱动设计、智能交互的现代概念设计特征，必须包含简洁现代、极简风格、清新而有力的线条、柔和渐变、未来感、科技感十足、流畅曲线、高级感材质、光影互动、抽象艺术、数字化效果、锐利对比、清晰的几何形状、光滑金属感、动态设计等视觉描述词，并且必须明确包含 no calligraphy font, no calligraphy typeface, no calligraphy characters, absolutely no calligraphy fonts in the image, no calligraphy text in the image, no calligraphy writing in the image 等禁止书法字体和书法字的条件..."
+    }
+]
+
+请确保返回的是有效的JSON格式。`
+                            }
+                        ]
+                    }
+                ];
+
+                // 先获取提示词
+                const promptResult = await this.chatCompletions(messages);
+                
+                if (!promptResult.success) {
+                    return promptResult;
+                }
+
+                try {
+                    // 解析提示词
+                    const content = promptResult.data.choices[0]?.message?.content || '';
+                    console.log('📝 获取到的提示词内容:', content);
+                    
+                    let designPrompts = [];
+                    
+                    // 尝试解析 JSON
+                    const jsonMatch = content.match(/\[[\s\S]*\]/);
+                    if (jsonMatch) {
+                        designPrompts = JSON.parse(jsonMatch[0]);
+                    } else {
+                        // 如果解析失败，尝试直接解析
+                        designPrompts = JSON.parse(content);
+                    }
+                    
+                    if (!Array.isArray(designPrompts) || designPrompts.length === 0) {
+                        return {
+                            success: false,
+                            error: '无法解析设计方案的提示词',
+                            rawContent: content
+                        };
+                    }
+
+                    console.log('✅ 成功解析提示词，开始生成图像...');
+                    console.log('📋 设计方案数量:', designPrompts.length);
+
+                    // 清理提示词中的具体书法名称
+                    const cleanPrompt = (prompt) => {
+                        if (!prompt || typeof prompt !== 'string') return prompt;
+                        
+                        // 常见的具体书法名称列表（需要过滤掉）
+                        const calligraphyNames = [
+                            '行草', '楷书', '隶书', '篆书', '草书', '行书', '魏碑',
+                            '颜体', '柳体', '欧体', '赵体', '王羲之', '王献之',
+                            '张旭', '怀素', '米芾', '苏轼', '黄庭坚', '颜真卿',
+                            '柳公权', '欧阳询', '赵孟頫', '行草书', '楷书体',
+                            '隶书体', '篆书体', '草书体', '行书体', '魏碑体',
+                            'running script', 'regular script', 'clerical script',
+                            'seal script', 'cursive script', 'semi-cursive script'
+                        ];
+                        
+                        let cleanedPrompt = prompt;
+                        calligraphyNames.forEach(name => {
+                            // 使用正则表达式替换，不区分大小写
+                            const regex = new RegExp(name, 'gi');
+                            cleanedPrompt = cleanedPrompt.replace(regex, '');
+                        });
+                        
+                        // 清理多余的空格和标点
+                        cleanedPrompt = cleanedPrompt.replace(/\s+/g, ' ').trim();
+                        cleanedPrompt = cleanedPrompt.replace(/[，,]\s*[，,]+/g, ',');
+                        
+                        return cleanedPrompt;
+                    };
+
+                    // 步骤2: 为每个方案生成图像（基于描述）
+                    const imagePromises = designPrompts.map(async (design, index) => {
+                        // 查找对应的设计建议，获取描述信息
+                        const suggestion = suggestions.find(s => s.id === design.id) || suggestions[index];
+                        const description = suggestion?.description || '';
+                        
+                        // 清理提示词中的具体书法名称
+                        const cleanedPrompt = cleanPrompt(design.prompt);
+                        
+                        if (cleanedPrompt !== design.prompt) {
+                            console.log(`🧹 已清理方案 ${index + 1} 提示词中的具体书法名称`);
+                        }
+                        
+                        console.log(`🎨 正在生成方案 ${index + 1}/${designPrompts.length} (基于描述)`);
+                        if (description) {
+                            console.log(`📝 方案 ${index + 1} 描述: ${description.substring(0, 100)}...`);
+                        }
+                        
+                        const imageResult = await this.generateImage(cleanedPrompt, {
+                            size: '2K',
+                            watermark: true
+                        });
+                        
+                        if (imageResult.success) {
+                            // 解析图像 URL（根据豆包 API 响应格式）
+                            // 可能的响应格式：
+                            // { data: [{ url: "..." }] } 或 { url: "..." } 或 { image_url: "..." }
+                            let imageUrl = null;
+                            
+                            console.log(`🔍 方案 ${index + 1} API响应数据:`, imageResult.data);
+                            
+                            // 尝试多种可能的响应格式
+                            if (imageResult.data.data && Array.isArray(imageResult.data.data) && imageResult.data.data.length > 0) {
+                                imageUrl = imageResult.data.data[0].url || imageResult.data.data[0].image_url || imageResult.data.data[0];
+                            } else if (imageResult.data.data && imageResult.data.data.url) {
+                                imageUrl = imageResult.data.data.url;
+                            } else if (imageResult.data.url) {
+                                imageUrl = imageResult.data.url;
+                            } else if (imageResult.data.image_url) {
+                                imageUrl = imageResult.data.image_url;
+                            } else if (imageResult.data.images && Array.isArray(imageResult.data.images) && imageResult.data.images.length > 0) {
+                                imageUrl = imageResult.data.images[0].url || imageResult.data.images[0].image_url || imageResult.data.images[0];
+                            } else if (Array.isArray(imageResult.data) && imageResult.data.length > 0) {
+                                // 如果data本身就是数组
+                                imageUrl = imageResult.data[0].url || imageResult.data[0].image_url || imageResult.data[0];
+                            }
+                            
+                            if (imageUrl) {
+                                console.log(`✅ 方案 ${index + 1} 图像生成成功:`, imageUrl);
+                                return {
+                                    id: design.id,
+                                    prompt: cleanedPrompt, // 使用清理后的提示词
+                                    description: description, // 保存描述信息
+                                    imageUrl: imageUrl
+                                };
+                            } else {
+                                console.error(`❌ 方案 ${index + 1} 无法解析图像 URL`);
+                                console.error('完整响应数据:', JSON.stringify(imageResult.data, null, 2));
+                                return {
+                                    id: design.id,
+                                    prompt: cleanedPrompt, // 使用清理后的提示词
+                                    description: description,
+                                    error: `无法解析图像 URL。API响应格式可能已更改。请查看控制台获取详细信息。`,
+                                    rawData: imageResult.data
+                                };
+                            }
+                        } else {
+                            console.error(`❌ 方案 ${index + 1} 图像生成失败:`, imageResult.error);
+                            return {
+                                id: design.id,
+                                prompt: cleanedPrompt, // 使用清理后的提示词
+                                description: description,
+                                error: imageResult.error || '图像生成失败'
+                            };
+                        }
+                    });
+
+                    // 等待所有图像生成完成
+                    const results = await Promise.all(imagePromises);
+                    
+                    // 提取成功生成的图像 URL
+                    const successfulImages = results
+                        .filter(r => r.imageUrl)
+                        .map(r => r.imageUrl);
+                    
+                    const failedCount = results.filter(r => r.error).length;
+                    
+                    if (successfulImages.length === 0) {
+                        console.error('❌ 所有图像生成都失败');
+                        console.error('失败详情:', results);
+                        
+                        // 检查是否有无法解析URL的情况
+                        const urlParseErrors = results.filter(r => r.error && r.error.includes('无法解析图像 URL'));
+                        if (urlParseErrors.length > 0) {
+                            console.error('⚠️ 检测到URL解析问题，可能是API响应格式已更改');
+                            console.error('请检查API文档或联系技术支持');
+                        }
+                        
+                        return {
+                            success: false,
+                            error: '所有图像生成都失败了。请查看浏览器控制台（按F12）获取详细错误信息。',
+                            details: results
+                        };
+                    }
+                    
+                    if (failedCount > 0) {
+                        console.warn(`⚠️ ${failedCount} 个方案图像生成失败`);
+                    }
+                    
+                    console.log(`✅ 成功生成 ${successfulImages.length} 张图像`);
+                    
+                    return {
+                        success: true,
+                        data: {
+                            designs: successfulImages,
+                            details: results // 包含所有详细信息
+                        }
+                    };
+                    
+                } catch (parseError) {
+                    console.error('❌ 解析提示词失败:', parseError);
+                    return {
+                        success: false,
+                        error: `解析提示词失败: ${parseError.message}`,
+                        rawContent: promptResult.data.choices[0]?.message?.content
+                    };
+                }
+            }
+        };
+
+        // 通用 API 服务类（如果使用自己的后端）
+        const ApiService = {
+            // 通用请求方法
+            async request(endpoint, options = {}) {
+                const url = `${API_CONFIG.baseURL}${endpoint}`;
+                const config = {
+                    method: options.method || 'GET',
+                    headers: {
+                        ...API_CONFIG.headers,
+                        ...options.headers
+                    },
+                    ...options
+                };
+
+                // 如果有body且不是FormData，转换为JSON
+                if (config.body && !(config.body instanceof FormData)) {
+                    config.body = JSON.stringify(config.body);
+                }
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
+                    config.signal = controller.signal;
+
+                    const response = await fetch(url, config);
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return { success: true, data };
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return { success: false, error: '请求超时，请稍后重试' };
+                    }
+                    return { success: false, error: error.message || '网络请求失败' };
+                }
+            },
+
+            // 上传图片并分析书法特征
+            async analyzeCalligraphy(imageBase64) {
+                return await this.request('/calligraphy/analyze', {
+                    method: 'POST',
+                    body: {
+                        image: imageBase64, // base64编码的图片
+                        // 或者使用文件上传方式
+                        // image: imageFile
+                    }
+                });
+            },
+
+            // 上传产品图片并获取设计建议
+            async getDesignSuggestions(calligraphyFeatures, productImageBase64) {
+                return await this.request('/design/suggestions', {
+                    method: 'POST',
+                    body: {
+                        calligraphyFeatures,
+                        productImage: productImageBase64
+                    }
+                });
+            },
+
+            // 生成设计方案
+            async generateDesigns(calligraphyFeatures, productImageBase64, suggestions) {
+                return await this.request('/design/generate', {
+                    method: 'POST',
+                    body: {
+                        calligraphyFeatures,
+                        productImage: productImageBase64,
+                        suggestions
+                    }
+                });
+            }
+        };
+
+        // 加载状态组件
+        function LoadingSpinner({ message = '处理中...', progress = null }) {
+            return (
+                <div className="flex flex-col items-center justify-center p-8">
+                    <div className="relative w-16 h-16 mb-4">
+                        <div className="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
+                        <div className="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
+                    </div>
+                    <p className="text-gray-600 gradient-text text-center mb-2">{message}</p>
+                    {progress && (
+                        <p className="text-sm text-gray-500">{progress}</p>
+                    )}
+                    <p className="text-xs text-gray-400 mt-4 text-center max-w-md">
+                        💡 提示：图像生成需要较长时间，请保持页面打开，不要刷新
+                    </p>
+                </div>
+            );
+        }
+
+        // 错误提示组件
+        function ErrorMessage({ error, onRetry, rawContent, suggestion }) {
+            const [showDetails, setShowDetails] = React.useState(false);
+            
+            return (
+                <div className="gradient-card rounded-xl p-6 fade-in-up">
+                    <div className="flex items-start gap-4">
+                        <div className="p-2 bg-red-100 rounded-lg">
+                            <Icon name="AlertCircle" className="w-6 h-6 text-red-600" />
+                        </div>
+                        <div className="flex-1">
+                            <h3 className="text-red-800 font-semibold mb-2">操作失败</h3>
+                            <p className="text-red-600 mb-2">{error}</p>
+                            
+                            {suggestion && (
+                                <p className="text-yellow-700 bg-yellow-50 p-3 rounded-lg mb-3 text-sm">
+                                    💡 {suggestion}
+                                </p>
+                            )}
+                            
+                            {rawContent && (
+                                <div className="mb-4">
+                                    <button
+                                        onClick={() => setShowDetails(!showDetails)}
+                                        className="text-blue-600 hover:text-blue-800 text-sm underline mb-2"
+                                    >
+                                        {showDetails ? '隐藏' : '显示'} API 返回的原始内容
+                                    </button>
+                                    {showDetails && (
+                                        <div className="bg-gray-100 p-3 rounded-lg mt-2">
+                                            <p className="text-xs text-gray-600 mb-2">API 原始返回:</p>
+                                            <pre className="text-xs overflow-auto max-h-60 bg-white p-2 rounded border">
+                                                {rawContent}
+                                            </pre>
+                                            <p className="text-xs text-gray-500 mt-2">
+                                                💡 提示：请打开浏览器控制台（F12）查看更详细的调试信息
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            
+                            <div className="flex gap-2">
+                                {onRetry && (
+                                    <button
+                                        onClick={onRetry}
+                                        className="gradient-button flex items-center gap-2 px-4 py-2 rounded-lg"
+                                    >
+                                        <Icon name="RefreshCw" className="w-4 h-4 text-blue-600" />
+                                        <span className="text-blue-700">重试</span>
+                                    </button>
+                                )}
+                                <button
+                                    onClick={() => {
+                                        console.log('错误详情:', { error, rawContent, suggestion });
+                                        alert('错误信息已输出到控制台，请按 F12 查看');
+                                    }}
+                                    className="bg-gray-200 hover:bg-gray-300 flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700"
+                                >
+                                    <Icon name="Info" className="w-4 h-4" />
+                                    <span>查看调试信息</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [calligraphyImage, setCalligraphyImage] = useState(null);
+            const [calligraphyFeatures, setCalligraphyFeatures] = useState(null);
+            const [productImage, setProductImage] = useState(null);
+            const [designSuggestions, setDesignSuggestions] = useState([]);
+            const [generatedDesigns, setGeneratedDesigns] = useState([]);
+            const [currentStep, setCurrentStep] = useState('upload');
+            
+            // 加载和错误状态
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [errorDetails, setErrorDetails] = useState(null); // 存储详细错误信息
+            const [loadingMessage, setLoadingMessage] = useState('处理中...');
+            const [loadingProgress, setLoadingProgress] = useState(null); // 加载进度信息
+            const [designDescription, setDesignDescription] = useState(null); // 设计方案描述
+
+            // 处理书法图片上传和分析
+            const handleCalligraphyUpload = async (imageUrl) => {
+                setCalligraphyImage(imageUrl);
+                setError(null);
+                setLoading(true);
+                setLoadingMessage('正在分析书法特征...');
+
+                try {
+                    // 优先使用豆包 API，如果未配置则使用通用 API
+                    let result;
+                    if (DOUBAO_API_CONFIG.apiKey) {
+                        result = await DoubaoApiService.analyzeCalligraphy(imageUrl);
+                    } else {
+                        result = await ApiService.analyzeCalligraphy(imageUrl);
+                    }
+                    
+                    if (result.success) {
+                        // API返回的数据结构应该包含features字段
+                        // 如果API返回的数据结构不同，请根据实际情况调整
+                        const features = result.data.features || result.data;
+                        setCalligraphyFeatures(features);
+                        setCurrentStep('analysis');
+                    } else {
+                        setError(result.error || '分析失败，请重试');
+                        setErrorDetails({
+                            rawContent: result.rawContent,
+                            suggestion: result.suggestion
+                        });
+                        // 如果API失败，可以使用模拟数据作为降级方案
+                        // 取消下面的注释以启用降级方案
+                        /*
+                        const fallbackFeatures = {
+                            strokeStyle: '行草流动',
+                            rhythm: '快速跳跃，富有动感',
+                            composition: '疏密有致，留白充分',
+                            energyLevel: '高能量，奔放',
+                            form: '形（形态特征）：行草书体，笔触流畅自然，线条富有变化，具有强烈的动感和节奏感，体现了中国传统书法的韵律美。这种形态特征可以转化为产品设计中的形态、结构、视觉形式。',
+                            momentum: '势（气势动势）：作品具有强烈的动势和节奏感，笔画快速跳跃，整体气势奔放有力，力量的流动感明显。这种气势动势可以转化为产品设计中的结构动感、线条流动和节奏变化。',
+                            spirit: '意（意境意蕴）：作品体现了中国传统书法的意境美，整体氛围疏密有致，留白充分，具有深厚的文化内涵和精神气质。这种意境意蕴可以转化为产品设计中的整体氛围、情感表达和文化气质。',
+                            styleCharacteristics: '整体风格特征：行草书体，具有强烈的动感和节奏感，笔触流畅自然，线条富有变化，整体构图疏密有致，留白充分，体现了中国传统书法的韵律美和空间感。这种风格特征可以转化为产品设计中的流动感、节奏感和空间层次感。',
+                            modernKeywords: ['动态', '流动', '简约', '力量', '自由']
+                        };
+                        setCalligraphyFeatures(fallbackFeatures);
+                        setCurrentStep('analysis');
+                        */
+                    }
+                } catch (err) {
+                    setError(err.message || '网络错误，请检查连接后重试');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // 处理产品图片上传并获取设计建议
+            const handleProductUpload = async (imageUrl) => {
+                setProductImage(imageUrl);
+                setError(null);
+                setLoading(true);
+                setLoadingMessage('正在生成设计建议...');
+
+                try {
+                    // 优先使用豆包 API，如果未配置则使用通用 API
+                    let result;
+                    if (DOUBAO_API_CONFIG.apiKey) {
+                        result = await DoubaoApiService.getDesignSuggestions(
+                            calligraphyFeatures,
+                            imageUrl
+                        );
+                    } else {
+                        result = await ApiService.getDesignSuggestions(
+                            calligraphyFeatures,
+                            imageUrl
+                        );
+                    }
+                    
+                    if (result.success) {
+                        // API返回的建议列表
+                        const suggestions = result.data.suggestions || result.data;
+                        setDesignSuggestions(suggestions);
+                        setCurrentStep('generate');
+                    } else {
+                        setError(result.error || '获取设计建议失败，请重试');
+                        setErrorDetails({
+                            rawContent: result.rawContent,
+                            suggestion: result.suggestion
+                        });
+                        // 降级方案：使用模拟数据
+                        /*
+                        const fallbackSuggestions = [
+                            {
+                                id: '1',
+                                title: '流动线条包装设计',
+                                description: '将书法的流动笔触转化为产品包装的动态线条元素，营造视觉动感',
+                                applications: ['包装盒曲线设计', '品牌标识融入', '侧面装饰图案']
+                            },
+                            {
+                                id: '2',
+                                title: '留白美学布局',
+                                description: '采用书法作品的疏密对比原则，创造呼吸感的版面设计',
+                                applications: ['主视觉区域留白', '信息层次分布', '视觉焦点设置']
+                            },
+                            {
+                                id: '3',
+                                title: '笔触纹理应用',
+                                description: '提取书法墨色渐变和飞白效果，应用于产品表面工艺',
+                                applications: ['哑光与亮光对比', '纹理压印工艺', '渐变色彩过渡']
+                            }
+                        ];
+                        setDesignSuggestions(fallbackSuggestions);
+                        setCurrentStep('generate');
+                        */
+                    }
+                } catch (err) {
+                    setError(err.message || '网络错误，请检查连接后重试');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // 生成设计方案
+            const handleGenerateDesigns = async () => {
+                setError(null);
+                setErrorDetails(null);
+                setLoading(true);
+                setLoadingMessage('正在生成设计方案，这可能需要2-5分钟，请耐心等待...');
+                setLoadingProgress('准备中...');
+                
+                // 设置全局进度更新函数
+                window.updateLoadingProgress = (progress) => {
+                    setLoadingProgress(progress);
+                };
+
+                try {
+                    // 优先使用豆包 API，如果未配置则使用通用 API
+                    let result;
+                    if (DOUBAO_API_CONFIG.apiKey) {
+                        result = await DoubaoApiService.generateDesigns(
+                            calligraphyFeatures,
+                            productImage,
+                            designSuggestions
+                        );
+                    } else {
+                        result = await ApiService.generateDesigns(
+                            calligraphyFeatures,
+                            productImage,
+                            designSuggestions
+                        );
+                    }
+                    
+                    if (result.success) {
+                        // API返回的设计图片URL列表
+                        // 检查result.data的结构
+                        console.log('📦 生成结果数据结构:', result.data);
+                        
+                        let designs = null;
+                        
+                        // 尝试多种可能的数据结构
+                        if (result.data.designs && Array.isArray(result.data.designs)) {
+                            // 如果是URL数组
+                            designs = result.data.designs;
+                        } else if (result.data.details && Array.isArray(result.data.details)) {
+                            // 如果details中包含imageUrl
+                            designs = result.data.details
+                                .filter(d => d.imageUrl)
+                                .map(d => d.imageUrl);
+                        } else if (result.data.images && Array.isArray(result.data.images)) {
+                            designs = result.data.images;
+                        } else if (Array.isArray(result.data)) {
+                            designs = result.data;
+                        } else if (result.data) {
+                            designs = result.data;
+                        }
+                        
+                        console.log('🖼️ 解析后的设计图片:', designs);
+                        
+                        // 如果是字符串（豆包返回的描述），处理文本描述
+                        if (typeof designs === 'string') {
+                            console.log('📝 豆包 API 返回了设计方案描述：', designs);
+                            
+                            // 保存设计方案描述
+                            setDesignDescription(designs);
+                            
+                            // 不显示错误，而是作为正常结果处理
+                            setError(null);
+                            setErrorDetails(null);
+                            
+                            // 使用降级方案显示示例图片，并保存描述供用户查看
+                            const fallbackDesigns = [
+                                'https://images.unsplash.com/photo-1611532736579-6b16e2b50449?w=800',
+                                'https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?w=800',
+                                'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=800'
+                            ];
+                            setGeneratedDesigns(fallbackDesigns);
+                            
+                            // 在控制台输出完整描述，方便用户复制
+                            console.log('💡 设计方案完整描述：');
+                            console.log('='.repeat(50));
+                            console.log(designs);
+                            console.log('='.repeat(50));
+                            console.log('💡 提示：你可以复制上面的描述，用于图像生成 AI 或提供给设计师。');
+                        } else if (Array.isArray(designs) && designs.length > 0) {
+                            // 正常情况：返回的是图片 URL 数组（图像生成成功）
+                            console.log('✅ 成功生成', designs.length, '张设计图片');
+                            setDesignDescription(null); // 清除描述
+                            setGeneratedDesigns(designs);
+                            
+                            // 如果有详细信息，在控制台输出
+                            if (result.data.details) {
+                                console.log('📋 设计方案详情：', result.data.details);
+                            }
+                        } else {
+                            // 其他情况
+                            setDesignDescription(null);
+                            setGeneratedDesigns(Array.isArray(designs) ? designs : [designs]);
+                        }
+                    } else {
+                        const errorMsg = result.error || '生成设计方案失败，请重试';
+                        setError(errorMsg);
+                        
+                        // 如果有详细信息，在控制台输出
+                        if (result.details) {
+                            console.error('❌ 图像生成失败详情:', result.details);
+                            
+                            // 检查是否有URL解析错误
+                            const urlParseErrors = result.details.filter(d => d.error && d.error.includes('无法解析图像 URL'));
+                            if (urlParseErrors.length > 0) {
+                                console.error('⚠️ 检测到URL解析问题，可能是API响应格式已更改');
+                                urlParseErrors.forEach((err, idx) => {
+                                    console.error(`错误 ${idx + 1} 的原始数据:`, err.rawData);
+                                });
+                            }
+                        }
+                        
+                        // 如果是超时错误，提供更详细的说明
+                        if (result.timeout || errorMsg.includes('超时')) {
+                            setErrorDetails({
+                                rawContent: null,
+                                suggestion: '图像生成可能需要更长时间。建议：\n1. 检查网络连接是否稳定\n2. 稍后重试\n3. 如果持续超时，可以尝试使用较小的图像尺寸（1K）'
+                            });
+                        }
+                        
+                        // 降级方案：使用示例图片
+                        /*
+                        const fallbackDesigns = [
+                            'https://images.unsplash.com/photo-1611532736579-6b16e2b50449?w=800',
+                            'https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?w=800',
+                            'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=800'
+                        ];
+                        setGeneratedDesigns(fallbackDesigns);
+                        */
+                    }
+                } catch (err) {
+                    setError(err.message || '网络错误，请检查连接后重试');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleBack = () => {
+                setError(null); // 清除错误状态
+                setErrorDetails(null); // 清除详细错误信息
+                if (currentStep === 'analysis') {
+                    setCurrentStep('upload');
+                    setCalligraphyFeatures(null);
+                    setCalligraphyImage(null);
+                } else if (currentStep === 'product') {
+                    setCurrentStep('analysis');
+                    setProductImage(null);
+                } else if (currentStep === 'generate') {
+                    setCurrentStep('product');
+                    setDesignSuggestions([]);
+                    setGeneratedDesigns([]);
+                    setProductImage(null);
+                }
+            };
+
+            const resetWorkflow = () => {
+                setCalligraphyImage(null);
+                setCalligraphyFeatures(null);
+                setProductImage(null);
+                setDesignSuggestions([]);
+                setGeneratedDesigns([]);
+                setDesignDescription(null);
+                setError(null);
+                setErrorDetails(null);
+                setLoading(false);
+                setCurrentStep('upload');
+            };
+
+            return (
+                <div className="min-h-screen gradient-bg relative">
+                    {/* Floating gradient backgrounds */}
+                    <div className="floating-gradient floating-gradient-1"></div>
+                    <div className="floating-gradient floating-gradient-2"></div>
+                    <div className="floating-gradient floating-gradient-3"></div>
+
+                    {/* Header */}
+                    <header className="header-gradient shadow-lg border-b-2 border-white/50 relative z-10">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 gradient-icon-bg rounded-lg">
+                                        <Icon name="Brush" className="w-8 h-8 text-purple-600" />
+                                    </div>
+                                    <div>
+                                        <h1>墨韵设计 AI</h1>
+                                        <p className="text-gray-600 text-sm mt-1">传统书法 × 现代设计的智能融合</p>
+                                    </div>
+                                </div>
+
+                                {/* Back Button */}
+                                {currentStep !== 'upload' && (
+                                    <button
+                                        onClick={handleBack}
+                                        className="gradient-button flex items-center gap-2 px-4 py-2 rounded-lg"
+                                    >
+                                        <Icon name="ArrowLeft" className="w-5 h-5 text-blue-600" />
+                                        <span className="text-blue-700">返回上一步</span>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Progress Steps */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+                        <div className="flex items-center justify-center gap-2 mb-8">
+                            <StepIndicator 
+                                step={1} 
+                                label="上传书法" 
+                                active={currentStep === 'upload'} 
+                                completed={currentStep !== 'upload'}
+                            />
+                            <StepLine completed={currentStep !== 'upload'} />
+                            <StepIndicator 
+                                step={2} 
+                                label="特征分析" 
+                                active={currentStep === 'analysis'} 
+                                completed={currentStep === 'product' || currentStep === 'generate'}
+                            />
+                            <StepLine completed={currentStep === 'product' || currentStep === 'generate'} />
+                            <StepIndicator 
+                                step={3} 
+                                label="上传产品" 
+                                active={currentStep === 'product'} 
+                                completed={currentStep === 'generate'}
+                            />
+                            <StepLine completed={currentStep === 'generate' && generatedDesigns.length > 0} />
+                            <StepIndicator 
+                                step={4} 
+                                label="生成设计" 
+                                active={currentStep === 'generate'} 
+                                completed={generatedDesigns.length > 0}
+                            />
+                        </div>
+
+                        {/* Main Content */}
+                        <div className="space-y-8">
+                            {/* 全局错误提示 */}
+                            {error && (
+                                <ErrorMessage 
+                                    error={error} 
+                                    rawContent={errorDetails?.rawContent}
+                                    suggestion={errorDetails?.suggestion}
+                                    onRetry={() => {
+                                        setError(null);
+                                        setErrorDetails(null);
+                                        // 根据当前步骤重试
+                                        if (currentStep === 'analysis' && calligraphyImage) {
+                                            handleCalligraphyUpload(calligraphyImage);
+                                        } else if (currentStep === 'generate' && productImage) {
+                                            handleProductUpload(productImage);
+                                        }
+                                    }}
+                                />
+                            )}
+
+                            {/* 全局加载状态 */}
+                            {loading && (
+                                <LoadingSpinner message={loadingMessage} progress={loadingProgress} />
+                            )}
+
+                            {/* Step 1: Upload Calligraphy */}
+                            {currentStep === 'upload' && !loading && (
+                                <CalligraphyUpload onUpload={handleCalligraphyUpload} />
+                            )}
+
+                            {/* Step 2: Analysis */}
+                            {currentStep === 'analysis' && !loading && calligraphyFeatures && (
+                                <CalligraphyAnalysis 
+                                    image={calligraphyImage} 
+                                    features={calligraphyFeatures}
+                                    onContinue={() => setCurrentStep('product')}
+                                />
+                            )}
+
+                            {/* Step 3: Product Upload */}
+                            {currentStep === 'product' && !loading && (
+                                <div className="space-y-6">
+                                    {calligraphyFeatures && (
+                                        <CalligraphyAnalysis 
+                                            image={calligraphyImage} 
+                                            features={calligraphyFeatures}
+                                            compact
+                                        />
+                                    )}
+                                    <ProductUpload onUpload={handleProductUpload} />
+                                </div>
+                            )}
+
+                            {/* Step 4: Generate */}
+                            {currentStep === 'generate' && !loading && (
+                                <div className="space-y-6">
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                        {calligraphyFeatures && (
+                                            <CalligraphyAnalysis 
+                                                image={calligraphyImage} 
+                                                features={calligraphyFeatures}
+                                                compact
+                                            />
+                                        )}
+                                        {productImage && (
+                                            <div className="gradient-card rounded-xl shadow-lg p-6">
+                                                <h3 className="gradient-text mb-4">产品图片</h3>
+                                                <div className="image-overlay rounded-lg overflow-hidden">
+                                                    <img 
+                                                        src={productImage} 
+                                                        alt="Product" 
+                                                        className="w-full h-64 object-cover"
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {designSuggestions.length > 0 && (
+                                        <DesignSuggestions 
+                                            suggestions={designSuggestions}
+                                            onGenerate={handleGenerateDesigns}
+                                        />
+                                    )}
+
+                                    {generatedDesigns.length > 0 && (
+                                        <GeneratedDesigns 
+                                            designs={generatedDesigns}
+                                            designDescription={designDescription}
+                                            onReset={resetWorkflow}
+                                        />
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app - 使用兼容的渲染方式，添加错误处理
+        (function() {
+            try {
+                const rootElement = document.getElementById('root');
+                if (!rootElement) {
+                    console.error('❌ 找不到 root 元素');
+                    document.body.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面加载失败</h1><p>找不到根元素，请检查 HTML 结构。</p></div>';
+                    return;
+                }
+
+                // 检查 React 是否加载
+                if (typeof React === 'undefined') {
+                    console.error('❌ React 未加载');
+                    rootElement.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面加载失败</h1><p>React 库未加载，请检查网络连接或 CDN 设置。</p></div>';
+                    return;
+                }
+
+                if (typeof ReactDOM === 'undefined') {
+                    console.error('❌ ReactDOM 未加载');
+                    rootElement.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面加载失败</h1><p>ReactDOM 库未加载，请检查网络连接或 CDN 设置。</p></div>';
+                    return;
+                }
+
+            // 检查是否支持 React 18 的 createRoot
+            if (ReactDOM.createRoot) {
+                try {
+                    const root = ReactDOM.createRoot(rootElement);
+                    root.render(<App />);
+                    
+                    // React 18: 在渲染后初始化图标
+                    const initLucideIcons = () => {
+                        if (window.lucide && window.lucide.createIcons) {
+                            try {
+                                window.lucide.createIcons();
+                            } catch (e) {
+                                console.warn('Lucide 图标初始化失败，将使用备用图标:', e);
+                            }
+                        }
+                    };
+                    
+                    // 如果 Lucide 已加载，立即初始化
+                    if (window.lucide) {
+                        setTimeout(initLucideIcons, 100);
+                    } else {
+                        // 等待 Lucide 加载
+                        const checkInterval = setInterval(() => {
+                            if (window.lucide) {
+                                clearInterval(checkInterval);
+                                initLucideIcons();
+                            }
+                        }, 100);
+                        
+                        // 5秒后停止检查
+                        setTimeout(() => clearInterval(checkInterval), 5000);
+                    }
+                } catch (renderError) {
+                    console.error('❌ React 渲染失败:', renderError);
+                    rootElement.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面渲染失败</h1><p>React 渲染出错，请检查控制台获取详细信息。</p><pre>' + renderError.message + '</pre></div>';
+                }
+            } else {
+                // 降级到 React 17 的 render 方法
+                try {
+                    ReactDOM.render(<App />, rootElement);
+                    
+                    // React 17: 在渲染后初始化图标
+                    const initLucideIcons = () => {
+                        if (window.lucide && window.lucide.createIcons) {
+                            try {
+                                window.lucide.createIcons();
+                            } catch (e) {
+                                console.warn('Lucide 图标初始化失败，将使用备用图标:', e);
+                            }
+                        }
+                    };
+                    
+                    // 如果 Lucide 已加载，立即初始化
+                    if (window.lucide) {
+                        setTimeout(initLucideIcons, 100);
+                    } else {
+                        // 等待 Lucide 加载
+                        const checkInterval = setInterval(() => {
+                            if (window.lucide) {
+                                clearInterval(checkInterval);
+                                initLucideIcons();
+                            }
+                        }, 100);
+                        
+                        // 5秒后停止检查
+                        setTimeout(() => clearInterval(checkInterval), 5000);
+                    }
+                } catch (renderError) {
+                    console.error('❌ React 渲染失败:', renderError);
+                    rootElement.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面渲染失败</h1><p>React 渲染出错，请检查控制台获取详细信息。</p><pre>' + renderError.message + '</pre></div>';
+                }
+            }
+            } catch (globalError) {
+                console.error('❌ 全局错误:', globalError);
+                const rootElement = document.getElementById('root');
+                if (rootElement) {
+                    rootElement.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>页面加载失败</h1><p>发生全局错误，请检查控制台获取详细信息。</p><pre>' + globalError.message + '</pre></div>';
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
